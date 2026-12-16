@@ -7,7 +7,7 @@ from sqlalchemy import Column, Integer, String, ForeignKey, Boolean
 from dotenv import load_dotenv
 
 basedir = os.path.abspath(os.path.dirname(__file__))
-load_dotenv(os.path.join(basedir, ".env"))
+load_dotenv(os.path.join(basedir, ".env"), override=True)
 
 app = Flask(__name__)
 

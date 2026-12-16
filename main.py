@@ -22,6 +22,12 @@ admin = Admin(app, name="Quản trị TOEIC AI")
 class AuthenticatedView(ModelView):
     def is_accessible(self):
         return current_user.is_authenticated and current_user.active == True
+
+    def after_model_change(self, form, model, is_created):
+        dao.invalidate_topics_cache()
+
+    def after_model_delete(self, model):
+        dao.invalidate_topics_cache()
 admin.add_view(AuthenticatedView(User, db.session))
 admin.add_view(AuthenticatedView(Topic, db.session))
 admin.add_view(AuthenticatedView(Word, db.session))
@@ -44,7 +50,7 @@ def hellomain():
 def dashboard():
     from datetime import date
     data = dao.getList()
-    rows = Topic.query.order_by(Topic.id).all()
+    rows = dao.get_all_topics_cached()
     mastered_set = set(dao.get_user_mastered(current_user.id))
 
     total_words = 0
@@ -54,31 +60,31 @@ def dashboard():
     all_words = []
 
     for tp in rows:
-        words = tp.words or []
+        words = tp["words"]
         w_len = len(words)
-        known = sum(1 for w in words if f"{tp.id}::{w.word}" in mastered_set)
+        known = sum(1 for w in words if f"{tp['id']}::{w['word']}" in mastered_set)
         total_words += w_len
         mastered_count += known
         if w_len > 0 and known == w_len:
             completed_topics += 1
         topic_summaries.append({
-            "id": tp.id,
-            "topic_en": tp.topic_en,
-            "topic_vi": tp.topic_vi,
+            "id": tp["id"],
+            "topic_en": tp["topic_en"],
+            "topic_vi": tp["topic_vi"],
             "known": known,
             "total": w_len,
             "pct": round((known / w_len) * 100) if w_len else 0,
         })
         for w in words:
             all_words.append({
-                "topic_id": tp.id,
-                "topic_en": tp.topic_en,
-                "word": w.word,
-                "ipa": w.ipa or "",
-                "pos": w.pos or "Vocab",
-                "meaning": w.meaning or "",
-                "example_en": w.example_en or "",
-                "example_vi": w.example_vi or "",
+                "topic_id": tp["id"],
+                "topic_en": tp["topic_en"],
+                "word": w["word"],
+                "ipa": w["ipa"],
+                "pos": w["pos"],
+                "meaning": w["meaning"],
+                "example_en": w["example_en"],
+                "example_vi": w["example_vi"],
             })
 
     mastered_pct = round((mastered_count / total_words) * 100) if total_words else 0
@@ -193,25 +199,9 @@ def thongtin():
 @app.route('/topics')
 @login_required
 def topics():
-
-    rows = Topic.query.order_by(Topic.id).all()  # đổi tên model cho đúng với bạn
-    topic = [{
-        "id": t.id,
-        "topic_en": t.topic_en,
-        "topic_vi": t.topic_vi,
-        "words": [{
-            "word": w.word, "ipa": w.ipa, "pos": w.pos,
-            "meaning": w.meaning,
-            "example_en": w.example_en, "example_vi": w.example_vi,
-            "usage": w.usage,
-            "synonyms": w.synonyms, "word_family": w.word_family,
-        } for w in t.words],
-    } for t in rows]
-    mastered_list = []
-    if current_user.is_authenticated:
-        mastered_list = dao.get_user_mastered(current_user.id)
-
-    return render_template('topic.html',topic = topic,mastered_list=mastered_list)
+    topic = dao.get_all_topics_cached()
+    mastered_list = dao.get_user_mastered(current_user.id)
+    return render_template('topic.html', topic=topic, mastered_list=mastered_list)
 
 @app.route('/api/progress', methods=['POST'])
 def save_vocab_progress():
