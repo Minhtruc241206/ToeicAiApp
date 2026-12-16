@@ -20,10 +20,40 @@
         const btnFinish = document.getElementById('btn-finish');
         const toastContainer = document.getElementById('toast-container');
 
-        // --- Event Listeners ---
-        btnGenerate.addEventListener('click', startQuizGeneration);
-        btnFinish.addEventListener('click', showResultsView);
-        document.getElementById('btn-restart').addEventListener('click', resetApp);
+        // --- Event Listeners (guarded so main.js never throws on other pages) ---
+        const btnRestart = document.getElementById('btn-restart');
+        const toggleApiKeyBtn = document.getElementById('toggle-api-key');
+        const vocabWordCountEl = document.getElementById('vocab-word-count');
+
+        if (btnGenerate) btnGenerate.addEventListener('click', startQuizGeneration);
+        if (btnFinish) btnFinish.addEventListener('click', showResultsView);
+        if (btnRestart) btnRestart.addEventListener('click', resetApp);
+
+        if (toggleApiKeyBtn && inputApiKey) {
+            toggleApiKeyBtn.addEventListener('click', () => {
+                const isPwd = inputApiKey.type === 'password';
+                inputApiKey.type = isPwd ? 'text' : 'password';
+                toggleApiKeyBtn.textContent = isPwd ? 'Ẩn' : 'Hiện';
+            });
+        }
+
+        function updateVocabCount() {
+            if (!vocabWordCountEl || !inputVocab) return;
+            const count = inputVocab.value.trim()
+                ? inputVocab.value.split(/[\n,]+/).map(w => w.trim()).filter(Boolean).length
+                : 0;
+            vocabWordCountEl.textContent = `${count} từ`;
+        }
+        if (inputVocab) {
+            inputVocab.addEventListener('input', updateVocabCount);
+            document.querySelectorAll('.preset-pack-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    inputVocab.value = btn.dataset.words || '';
+                    updateVocabCount();
+                    inputVocab.focus();
+                });
+            });
+        }
 
         // --- Utility ---
         function switchView(viewName) {
@@ -95,7 +125,7 @@
 
         async function fetchFromGeminiAPI() {
             // Using gemini-3-flash-preview for text generation as per best practices
-            const modelName = 'gemini-4-hydrogen';
+            const modelName = 'gemini-3.5-flash-lite';
             const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${state.apiKey}`;
 
             const systemInstruction = `You are a strict TOEIC English vocabulary tester.
@@ -251,10 +281,14 @@ Rules for EVERY question:
             const answered = Object.keys(state.userAnswers).length;
             const total = state.quizData.length;
             document.getElementById('current-q-count').textContent = answered;
+            const bar = document.getElementById('quiz-progress-bar');
+            if (bar && total > 0) {
+                bar.style.width = `${Math.round((answered / total) * 100)}%`;
+            }
 
             if (answered === total) {
                 btnFinish.disabled = false;
-                btnFinish.className = "bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer font-bold py-4 px-10 rounded-xl shadow-md transition-colors text-lg animate-pulse hover:animate-none";
+                btnFinish.className = "inline-flex items-center justify-center gap-2 bg-orange-500 hover:bg-orange-600 text-white cursor-pointer font-extrabold py-3.5 px-8 rounded-2xl border-b-4 border-orange-700 shadow-lg shadow-orange-500/25 transition text-base";
             }
         }
 
@@ -280,18 +314,17 @@ const safeSentence = fullSentence.replace(/'/g, "\\'").replace(/"/g, "&quot;");
                     <div class="bg-white rounded-xl shadow-sm border ${borderClass} overflow-hidden">
                         <div class="p-5 border-b border-slate-100 ${headerBg}">
                             <p class="font-medium text-slate-900 mb-3 text-lg"><span class="font-bold mr-2 ${isCorrect ? 'text-green-600' : 'text-red-500'}">Q${index + 1}.</span>${q.question}</p>
-                            <!-- KHU VỰC NÚT NGHE AUDIO NẰM Ở ĐÂY 👇 -->
-    <div class="flex items-center space-x-3 mb-4">
-        <button onclick="playAudio('${safeSentence}', 'US')" class="flex items-center px-3 py-1.5 bg-white hover:bg-blue-50 text-slate-600 hover:text-blue-700 rounded-lg text-xs font-bold transition border border-slate-200 hover:border-blue-200 shadow-sm">
-            <span class="text-lg mr-1.5">🇺🇸</span> US Audio
-            <svg class="w-3.5 h-3.5 ml-1.5" ...></svg>
+                            <!-- KHU VỰC NÚT NGHE AUDIO -->
+    <div class="flex flex-wrap items-center gap-2.5 mb-4">
+        <button onclick="playAudio('${safeSentence}', 'US')" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-700 rounded-lg text-xs font-bold transition border border-slate-200 hover:border-blue-300 shadow-sm">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+            <span>Nghe giọng US</span>
         </button>
-        <button onclick="playAudio('${safeSentence}', 'UK')" class="flex items-center px-3 py-1.5 bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-700 rounded-lg text-xs font-bold transition border border-slate-200 hover:border-rose-200 shadow-sm">
-            <span class="text-lg mr-1.5">🇬🇧</span> UK Audio
-            <svg class="w-3.5 h-3.5 ml-1.5" ...></svg>
+        <button onclick="playAudio('${safeSentence}', 'UK')" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 rounded-lg text-xs font-bold transition border border-slate-200 hover:border-emerald-300 shadow-sm">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+            <span>Nghe giọng UK</span>
         </button>
     </div>
-    <!-- KẾT THÚC NÚT AUDIO 👆 -->
                             <div class="flex flex-col sm:flex-row gap-4 text-sm mt-4">
                                 <div class="flex items-center px-4 py-2 rounded-lg border ${isCorrect ? 'bg-green-100 border-green-300 text-green-800' : 'bg-red-100 border-red-300 text-red-800'}">
                                     <span class="mr-2">${isCorrect ? '✓ You answered:' : '✗ You answered:'}</span> <span class="font-bold">${userWord}</span>
@@ -354,34 +387,41 @@ const safeSentence = fullSentence.replace(/'/g, "\\'").replace(/"/g, "&quot;");
         /**
          * HÀM PHÁT ÂM THANH (TEXT-TO-SPEECH)
          */
+        let quizCachedVoices = [];
+        function loadQuizVoices() {
+            if ('speechSynthesis' in window) {
+                quizCachedVoices = window.speechSynthesis.getVoices() || [];
+            }
+        }
+        loadQuizVoices();
+        if ('speechSynthesis' in window && typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+            window.speechSynthesis.onvoiceschanged = loadQuizVoices;
+        }
+
         function playAudio(text, accent) {
-            // Kiểm tra xem trình duyệt có hỗ trợ không
             if (!('speechSynthesis' in window)) {
                 alert("Rất tiếc, trình duyệt của bạn không hỗ trợ tính năng đọc văn bản.");
                 return;
             }
 
-            // Dừng ngay âm thanh đang đọc dở (nếu người dùng bấm liên tục)
             window.speechSynthesis.cancel();
+            if (window.speechSynthesis.paused) window.speechSynthesis.resume();
 
             const utterance = new SpeechSynthesisUtterance(text);
-
-            // Cài đặt giọng US hoặc UK
             utterance.lang = accent === 'UK' ? 'en-GB' : 'en-US';
-
-            // Giảm tốc độ đọc xuống một chút (0.9) để nghe rõ ràng như băng TOEIC
             utterance.rate = 0.9;
             utterance.pitch = 1.0;
 
-            // Tìm giọng đọc chuẩn (ưu tiên giọng tự nhiên của hệ điều hành/Google)
-            const voices = window.speechSynthesis.getVoices();
-            if (voices.length > 0) {
-                const targetVoice = voices.find(v => v.lang === utterance.lang && (v.name.includes('Google') || v.name.includes('Natural')))
-                                 || voices.find(v => v.lang === utterance.lang);
+            if (!quizCachedVoices.length) loadQuizVoices();
+            if (quizCachedVoices.length > 0) {
+                const targetLang = utterance.lang.toLowerCase();
+                const targetVoice =
+                    quizCachedVoices.find(v => v.lang && v.lang.toLowerCase() === targetLang && /Google|Natural|Samantha|Daniel|Siri/i.test(v.name)) ||
+                    quizCachedVoices.find(v => v.lang && v.lang.toLowerCase() === targetLang) ||
+                    quizCachedVoices.find(v => v.lang && v.lang.toLowerCase().startsWith('en'));
                 if (targetVoice) utterance.voice = targetVoice;
             }
 
-            // Phát âm thanh
             window.speechSynthesis.speak(utterance);
         }
 

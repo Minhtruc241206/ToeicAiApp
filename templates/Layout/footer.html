@@ -1,27 +1,27 @@
-<footer class="bg-white border-t border-slate-200 mt-auto shadow-[0_-1px_2px_rgba(0,0,0,0.02)] sticky bottom-0 z-50">
-    <div class="max-w-4xl mx-auto px-4 py-4">
-            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
-
-                <!-- Cụm thông tin trái -->
-                <div class="flex items-center space-x-3">
-                    <div class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600 font-bold text-xs border border-slate-200">
-                        AI
-                    </div>
-                    <div>
-                        <h3 class="font-bold text-slate-800 text-sm tracking-tight">Toeic tích hợp AI</h3>
-                        <p class="text-[11px] text-slate-500 font-medium">TOEIC® Interactive Practice</p>
-                    </div>
+<footer class="bg-[#134E4A] text-teal-100 mt-auto">
+    <div class="h-1.5 w-full bg-gradient-to-r from-amber-400 via-orange-400 to-teal-400"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+        <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-2xl bg-amber-400 text-stone-900 flex items-center justify-center font-extrabold text-sm shadow-sm">
+                    AI
+                </span>
+                <div>
+                    <p class="font-display font-extrabold text-white text-sm">ToeicAi — Học tiếng Anh mỗi ngày</p>
+                    <p class="text-xs text-teal-200/90">600 Từ vựng TOEIC 50 chủ đề &amp; Luyện đề Part 5 cùng AI</p>
                 </div>
+            </div>
 
-                <!-- Cụm thông tin phải (Bản quyền, Links) -->
-                <div class="text-[11px] font-medium text-slate-500 flex items-center space-x-4">
-                    <span>&copy; 2026 Bản quyền của Minh Trực</span>
-                    <span class="w-1 h-1 rounded-full bg-slate-300 hidden sm:block"></span>
-                    <a href="/policy" class="text-slate-500 hover:text-blue-600 transition">Chính sách</a>
-                    <span class="w-1 h-1 rounded-full bg-slate-300 hidden sm:block"></span>
-                    <a href="#" class="text-slate-500 hover:text-blue-600 transition">Báo lỗi</a>
-                </div>
-
+            <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-semibold text-teal-100/90">
+                {% if current_user.is_authenticated %}
+                <a href="/dashboard" class="hover:text-amber-300 transition">Bảng học tập</a>
+                <a href="/topics" class="hover:text-amber-300 transition">600 Từ vựng</a>
+                <a href="/ai-quiz" class="hover:text-amber-300 transition">Luyện đề AI</a>
+                {% endif %}
+                <a href="/policy" class="hover:text-amber-300 transition">Chính sách</a>
+                <span class="text-teal-500 hidden sm:inline">|</span>
+                <span class="text-teal-200/80">&copy; 2026 Minh Trực</span>
             </div>
         </div>
-    </footer>
+    </div>
+</footer>

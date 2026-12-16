@@ -2,19 +2,24 @@
 {%block content%}
 <div class="vocab-studio" id="app">
     <!-- ==================== SIDEBAR: 50 CHỦ ĐỀ & TIẾN ĐỘ ==================== -->
-    <aside class="vs-sidebar" id="sidebar">
+    <aside class="vs-sidebar" id="sidebar" aria-label="Danh sách 50 chủ đề TOEIC">
         <div class="vs-sidebar-top">
             <div class="mastery-card">
                 <div class="mastery-head">
-                    <span>🎯 Tiến độ 600 từ TOEIC</span>
-                    <span id="overall-percent">0%</span>
+                    <span class="mastery-label">
+                        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span>Tiến độ 600 từ TOEIC</span>
+                    </span>
+                    <span class="mastery-pct" id="overall-percent">0%</span>
                 </div>
                 <div class="mastery-nums" id="overall-count">0 / 600 từ đã thuộc</div>
                 <div class="mastery-bar"><span id="overall-bar"></span></div>
             </div>
 
             <div class="search-box">
-                <span class="search-icon">🔍</span>
+                <span class="search-icon" aria-hidden="true">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </span>
                 <input id="topic-search" type="search" placeholder="Tìm nhanh chủ đề (Anh / Việt)..." autocomplete="off">
             </div>
         </div>
@@ -43,20 +48,35 @@
         <div class="vs-container">
             <!-- Thanh công cụ trên cùng -->
             <div class="vs-topbar">
-                <button type="button" class="pill-btn mobile-menu-btn" id="sidebar-toggle">☰ 50 Chủ đề</button>
+                <button type="button" class="pill-btn mobile-menu-btn" id="sidebar-toggle">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                    <span>50 Chủ đề</span>
+                </button>
 
                 <!-- Chuyển đổi 3 chế độ học -->
                 <div class="mode-tabs" role="tablist">
-                    <button type="button" class="mode-tab active" data-mode="flashcard">🗂️ Thẻ Flashcard</button>
-                    <button type="button" class="mode-tab" data-mode="list">📋 Bảng từ (12)</button>
-                    <button type="button" class="mode-tab" data-mode="quiz">⚡ Phản xạ nhanh</button>
+                    <button type="button" class="mode-tab active" data-mode="flashcard">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                        <span>Flashcard</span>
+                    </button>
+                    <button type="button" class="mode-tab" data-mode="list">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
+                        <span>Bảng từ (12)</span>
+                    </button>
+                    <button type="button" class="mode-tab" data-mode="quiz">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                        <span>Phản xạ nhanh</span>
+                    </button>
                 </div>
 
                 <!-- Điều khiển Giọng đọc & Tự động phát -->
                 <div class="audio-toolbar">
-                    <button type="button" class="pill-btn" id="accent-btn" title="Chuyển giọng Anh-Mỹ / Anh-Anh">🇺🇸 Giọng US</button>
-                    <button type="button" class="pill-btn" id="autospeak-btn" title="Tự động phát âm khi chuyển từ">🔊 Tự đọc: Tắt</button>
-                    <button type="button" class="pill-btn" id="shuffle" title="Trộn ngẫu nhiên thứ tự từ">🔀 Trộn từ</button>
+                    <button type="button" class="pill-btn" id="accent-btn" title="Chuyển giọng Anh-Mỹ / Anh-Anh">Giọng US</button>
+                    <button type="button" class="pill-btn" id="autospeak-btn" title="Tự động phát âm khi chuyển từ">Tự đọc: Tắt</button>
+                    <button type="button" class="pill-btn" id="shuffle" title="Trộn ngẫu nhiên thứ tự từ">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                        <span>Trộn từ</span>
+                    </button>
                 </div>
             </div>
 
@@ -70,7 +90,7 @@
                     </div>
                     <div class="counter-box">
                         <div class="counter-pill" id="head-counter">1 / 12</div>
-                        <div class="banner-sub" id="topic-mastered-label" style="margin-top: 6px; font-weight: 600;">Đã thuộc 0/12 từ</div>
+                        <div class="mastered-sub" id="topic-mastered-label">Đã thuộc 0/12 từ</div>
                     </div>
                 </div>
 
@@ -85,12 +105,12 @@
                         <!-- MẶT TRƯỚC -->
                         <div class="card-face card-front">
                             <div class="front-top">
-                                <span class="status-badge" id="front-status">🌱 Đang học</span>
+                                <span class="status-badge" id="front-status">Đang học</span>
                                 <div class="audio-group">
-                                    <button type="button" class="circle-btn" id="speak" title="Nghe phát âm chuẩn (Phím S)">
+                                    <button type="button" class="circle-btn" id="speak" title="Nghe phát âm chuẩn (Phím S)" aria-label="Nghe phát âm chuẩn">
                                         <svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 10v4h3.2L12 18.5V5.5L7.2 10H4z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M15.5 9.5a3.5 3.5 0 0 1 0 5M17.8 7.2a6.5 6.5 0 0 1 0 9.6"/></svg>
                                     </button>
-                                    <button type="button" class="circle-btn" id="speak-slow" title="Nghe phát âm chậm 0.6x">🐢</button>
+                                    <button type="button" class="circle-btn slow-btn" id="speak-slow" title="Nghe phát âm chậm 0.6x" aria-label="Nghe chậm 0.6x">0.6×</button>
                                 </div>
                             </div>
 
@@ -103,8 +123,8 @@
                             </div>
 
                             <div class="front-footer">
-                                <span id="front-teaser">💡 Có ví dụ TOEIC & họ từ ở mặt sau</span>
-                                <span>👆 Chạm vào thẻ hoặc bấm <strong>Space</strong> để lật</span>
+                                <span id="front-teaser">Có ví dụ TOEIC &amp; họ từ ở mặt sau</span>
+                                <span class="flip-cue">Chạm vào thẻ hoặc bấm <kbd>Space</kbd> để lật</span>
                             </div>
                         </div>
 
@@ -113,10 +133,10 @@
                             <div class="back-header">
                                 <div class="back-word-mini">
                                     <strong id="b-word-title">abide by</strong>
-                                    <span class="ipa-text" id="b-ipa-title" style="font-size: 0.9rem;"></span>
+                                    <span class="ipa-text" id="b-ipa-title"></span>
                                     <span class="pos-badge" id="b-pos-title"></span>
                                 </div>
-                                <button type="button" class="circle-btn" id="speak-back" title="Nghe lại từ">
+                                <button type="button" class="circle-btn" id="speak-back" title="Nghe lại từ" aria-label="Nghe lại từ">
                                     <svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 10v4h3.2L12 18.5V5.5L7.2 10H4z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M15.5 9.5a3.5 3.5 0 0 1 0 5M17.8 7.2a6.5 6.5 0 0 1 0 9.6"/></svg>
                                 </button>
                             </div>
@@ -134,8 +154,8 @@
                                     <div id="b-examples"></div>
                                 </div>
                                 <div class="bento-box" id="sec-usage">
-                                    <div class="bento-label">Cách dùng & Lưu ý</div>
-                                    <div id="b-usage" style="font-size: 0.9rem; line-height: 1.5; color: var(--text-primary); margin-top: 6px;"></div>
+                                    <div class="bento-label">Cách dùng &amp; Lưu ý</div>
+                                    <div id="b-usage" class="usage-text"></div>
                                 </div>
                             </div>
 
@@ -157,9 +177,9 @@
                 <!-- Thanh nút điều khiển & Tự đánh giá mức độ nhớ -->
                 <div class="action-bar">
                     <button type="button" class="act-btn" id="prev" title="Từ trước (←)">← Trước</button>
-                    <button type="button" class="act-btn btn-learning" id="mark-learning" title="Đánh dấu cần ôn lại">⏳ Cần ôn lại</button>
-                    <button type="button" class="act-btn" id="flip" title="Lật thẻ (Space)">🔄 Lật thẻ</button>
-                    <button type="button" class="act-btn btn-known" id="mark-known" title="Đánh dấu đã thuộc (Phím M)">✓ Đã thuộc lòng</button>
+                    <button type="button" class="act-btn btn-learning" id="mark-learning" title="Đánh dấu cần ôn lại">Cần ôn lại</button>
+                    <button type="button" class="act-btn" id="flip" title="Lật thẻ (Space)">Lật thẻ</button>
+                    <button type="button" class="act-btn btn-known" id="mark-known" title="Đánh dấu đã thuộc (Phím M)">✓ Đã thuộc</button>
                     <button type="button" class="act-btn btn-primary" id="next" title="Từ tiếp theo (→)">Tiếp →</button>
                 </div>
 
@@ -171,8 +191,8 @@
             <!-- ==================== CHẾ ĐỘ 2: BẢNG TỪ VỰNG (12 TỪ) ==================== -->
             <section id="section-list" class="is-hidden">
                 <div class="list-header-bar">
-                    <span style="font-weight: 700; color: var(--text-secondary);">💡 Mẹo: Bấm "Che nghĩa tiếng Việt" để tự nhẩm kiểm tra trí nhớ</span>
-                    <button type="button" class="pill-btn" id="toggle-blur-btn">🙈 Che nghĩa tiếng Việt</button>
+                    <span class="list-tip">Mẹo: Bật <strong>Che nghĩa tiếng Việt</strong> rồi bấm vào từng ô mờ để tự kiểm tra trí nhớ.</span>
+                    <button type="button" class="pill-btn" id="toggle-blur-btn">Che nghĩa tiếng Việt</button>
                 </div>
                 <div class="word-cards-grid" id="list-grid"></div>
             </section>
@@ -181,15 +201,17 @@
             <section id="section-quiz" class="is-hidden">
                 <div class="quiz-card">
                     <span class="topic-tag" id="quiz-progress">CÂU HỎI 1 / 12</span>
-                    <div style="display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 10px;">
-                        <h2 class="hero-word" id="quiz-word" style="font-size: 2.2rem; margin: 0;"></h2>
-                        <button type="button" class="circle-btn" id="quiz-speak" title="Nghe từ">🔊</button>
+                    <div class="quiz-word-row">
+                        <h2 class="hero-word quiz-word-title" id="quiz-word"></h2>
+                        <button type="button" class="circle-btn" id="quiz-speak" title="Nghe từ" aria-label="Nghe từ">
+                            <svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 10v4h3.2L12 18.5V5.5L7.2 10H4z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M15.5 9.5a3.5 3.5 0 0 1 0 5M17.8 7.2a6.5 6.5 0 0 1 0 9.6"/></svg>
+                        </button>
                     </div>
-                    <p class="banner-sub" id="quiz-ipa" style="margin-top: 6px;"></p>
+                    <p class="ipa-text" id="quiz-ipa"></p>
 
                     <div class="quiz-options" id="quiz-options"></div>
 
-                    <div style="margin-top: 22px; display: flex; justify-content: center; gap: 12px;">
+                    <div class="quiz-next-wrap">
                         <button type="button" class="act-btn btn-primary is-hidden" id="quiz-next-btn">Câu tiếp theo →</button>
                     </div>
                 </div>
@@ -199,22 +221,11 @@
 </div>
 
 <script>
-    // Tự động chuẩn hóa tỷ lệ hiển thị trên màn hình điện thoại Android / iPhone
-    (function () {
-        let vp = document.querySelector('meta[name="viewport"]');
-        if (!vp) {
-            vp = document.createElement('meta');
-            vp.name = 'viewport';
-            document.head.appendChild(vp);
-        }
-        vp.content = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no';
-    })();
-
     const topics = {{ topic | tojson }};
     const $ = id => document.getElementById(id);
     const card = $('card');
     const links = document.querySelectorAll('.topic-item');
-    const SPEAK_ICON = '<svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M4 10v4h3.2L12 18.5V5.5L7.2 10H4z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M15.5 9.5a3.5 3.5 0 0 1 0 5M17.8 7.2a6.5 6.5 0 0 1 0 9.6"/></svg>';
+    const SPEAK_ICON = '<svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M4 10v4h3.2L12 18.5V5.5L7.2 10H4z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M15.5 9.5a3.5 3.5 0 0 1 0 5M17.8 7.2a6.5 6.5 0 0 1 0 9.6"/></svg>';
 
     let t = 0, order = [], c = 0;
     let accent = 'en-US';
@@ -222,7 +233,6 @@
     let currentMode = 'flashcard';
     let blurMeaning = false;
 
-    // Giữ nguyên 100% logic lưu tiến độ của bạn
     const STORAGE_KEY = 'toeic_600_mastered_v2';
     const isLoggedIn = {{ current_user.is_authenticated | tojson }};
     const serverMastered = {{ (mastered_list or []) | tojson }};
@@ -265,53 +275,101 @@
     function animateSlide(dir = 1) {
         if (!card.animate) return;
         card.animate([
-            { opacity: 0.4, transform: `translateX(${dir * 22}px) scale(0.98)` },
+            { opacity: 0.45, transform: `translateX(${dir * 18}px) scale(0.985)` },
             { opacity: 1, transform: 'translateX(0) scale(1)' }
-        ], { duration: 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+        ], { duration: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
     }
 
-    // Hệ thống phát âm hỗ trợ đầy đủ cho điện thoại Android, iPad và PC
     const ttsAudio = new Audio();
+    ttsAudio.setAttribute('playsinline', '');
+    const isMobileDevice = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+    let cachedVoices = [];
+    let audioFallbackTimer = null;
+
+    function loadVoices() {
+        if ('speechSynthesis' in window) {
+            cachedVoices = window.speechSynthesis.getVoices() || [];
+        }
+    }
+    loadVoices();
+    if ('speechSynthesis' in window && typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function speakWithWebSpeech(text, rate = 0.92) {
+        if (!('speechSynthesis' in window)) return false;
+        try {
+            window.speechSynthesis.cancel();
+            if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = accent;
+            u.rate = rate;
+            u.pitch = 1.0;
+
+            if (!cachedVoices.length) loadVoices();
+            if (cachedVoices.length) {
+                const targetPrefix = accent.toLowerCase();
+                const voice =
+                    cachedVoices.find(v => v.lang && v.lang.toLowerCase() === targetPrefix && /Google|Natural|Samantha|Daniel|Siri/i.test(v.name)) ||
+                    cachedVoices.find(v => v.lang && v.lang.toLowerCase() === targetPrefix) ||
+                    cachedVoices.find(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+                if (voice) u.voice = voice;
+            }
+            window.speechSynthesis.speak(u);
+            return true;
+        } catch (err) {
+            return false;
+        }
+    }
+
     function speak(text, rate = 0.92) {
         if (!text) return;
         const cleanText = text.trim();
-        const voiceType = accent === 'en-GB' ? 1 : 2; // 2: Giọng US, 1: Giọng UK
+        if (!cleanText) return;
+
+        clearTimeout(audioFallbackTimer);
+
+        // Trên điện thoại (iOS / Android): phát trực tiếp bằng Web Speech API trong cùng thao tác chạm
+        // để tránh bị chặn Autoplay và tránh lỗi dict.youdao không có file cho cụm từ/câu dài
+        if (isMobileDevice) {
+            if (speakWithWebSpeech(cleanText, rate)) return;
+        }
+
+        // Trên máy tính (hoặc thiết bị không có Web Speech): ưu tiên audio chuẩn từ điển, có fallback đầy đủ
+        const voiceType = accent === 'en-GB' ? 1 : 2;
         const audioUrl = `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(cleanText)}&type=${voiceType}`;
+        let fellBack = false;
+        const triggerFallback = () => {
+            if (fellBack) return;
+            fellBack = true;
+            clearTimeout(audioFallbackTimer);
+            speakWithWebSpeech(cleanText, rate);
+        };
 
         try {
             ttsAudio.pause();
+            ttsAudio.onerror = triggerFallback;
+            ttsAudio.onplaying = () => clearTimeout(audioFallbackTimer);
             ttsAudio.src = audioUrl;
             ttsAudio.playbackRate = rate < 0.8 ? 0.72 : 1.0;
+
+            audioFallbackTimer = setTimeout(triggerFallback, 1100);
             const playPromise = ttsAudio.play();
             if (playPromise !== undefined) {
-                playPromise.catch(() => {
-                    if ('speechSynthesis' in window) {
-                        window.speechSynthesis.cancel();
-                        const u = new SpeechSynthesisUtterance(cleanText);
-                        u.lang = accent;
-                        u.rate = rate;
-                        window.speechSynthesis.speak(u);
-                    }
-                });
-                return;
+                playPromise.catch(triggerFallback);
             }
         } catch (e) {
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
-                const u = new SpeechSynthesisUtterance(cleanText);
-                u.lang = accent;
-                u.rate = rate;
-                window.speechSynthesis.speak(u);
-            }
+            triggerFallback();
         }
     }
 
     function fillChips(el, list) {
         el.replaceChildren();
         list.forEach(item => {
-            const chip = document.createElement('span');
+            const chip = document.createElement('button');
+            chip.type = 'button';
             chip.className = 'vocab-chip';
-            chip.innerHTML = `🔊 ${item}`;
+            chip.innerHTML = `${SPEAK_ICON}<span>${item}</span>`;
             chip.title = 'Bấm để nghe phát âm';
             chip.addEventListener('click', e => {
                 e.stopPropagation();
@@ -331,9 +389,8 @@
             row.className = 'ex-item';
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = 'circle-btn';
-            btn.style.width = '34px';
-            btn.style.height = '34px';
+            btn.className = 'circle-btn ex-speak-btn';
+            btn.setAttribute('aria-label', 'Nghe câu ví dụ');
             btn.innerHTML = SPEAK_ICON;
             btn.addEventListener('click', e => { e.stopPropagation(); speak(ex.en); });
 
@@ -372,7 +429,7 @@
         const curTp = topics[t];
         if (curTp && curTp.words) {
             const curKnown = curTp.words.filter(w => mastered.has(makeKey(curTp.id, w.word))).length;
-            $('topic-mastered-label').textContent = `✓ Đã thuộc ${curKnown}/${curTp.words.length} từ chủ đề này`;
+            $('topic-mastered-label').textContent = `Đã thuộc ${curKnown}/${curTp.words.length} từ chủ đề này`;
         }
     }
 
@@ -388,7 +445,7 @@
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = `ribbon-item ${pos === c ? 'current' : ''} ${isKnown ? 'is-known' : ''}`;
-            btn.textContent = `${pos + 1}. ${w.word} ${isKnown ? '✓' : ''}`;
+            btn.textContent = `${pos + 1}. ${w.word}${isKnown ? ' ✓' : ''}`;
             btn.addEventListener('click', () => {
                 const dir = pos >= c ? 1 : -1;
                 c = pos;
@@ -412,7 +469,7 @@
 
         const isKnown = mastered.has(makeKey(tp.id, w.word));
         const stBadge = $('front-status');
-        stBadge.textContent = isKnown ? '✓ Đã thuộc lòng' : '🌱 Đang học';
+        stBadge.textContent = isKnown ? '✓ Đã thuộc lòng' : 'Đang học';
         stBadge.classList.toggle('known', isKnown);
 
         $('f-word').textContent = w.word || '';
@@ -433,13 +490,13 @@
         fillChips($('b-syn'), syn.length ? syn : ['Chưa có']);
         fillChips($('b-fam'), fam.length ? fam : [w.word]);
 
-        $('front-teaser').textContent = `💡 Có ${fam.length || 1} họ từ & ${syn.length || 0} từ đồng nghĩa ở mặt sau`;
+        $('front-teaser').textContent = `Có ${fam.length || 1} họ từ & ${syn.length || 0} từ đồng nghĩa ở mặt sau`;
 
         renderRibbon();
         refreshStats();
 
         if (autoSpeak && w.word && dir !== 0) {
-            setTimeout(() => speak(w.word), 160);
+            speak(w.word);
         }
     }
 
@@ -454,20 +511,22 @@
             const item = document.createElement('div');
             item.className = 'word-list-card';
             item.innerHTML = `
-                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                <div class="wlc-head">
                     <div>
-                        <span style="font-weight:800; font-size:1.15rem; color:var(--text-primary);">${idx + 1}. ${w.word}</span>
-                        <span class="pos-badge" style="margin-left:6px; font-size:0.72rem;">${w.pos || ''}</span>
-                        <div style="color:var(--text-secondary); font-size:0.88rem; margin-top:2px;">${w.ipa || ''}</div>
+                        <div class="wlc-title-row">
+                            <span class="wlc-word">${idx + 1}. ${w.word}</span>
+                            <span class="pos-badge">${w.pos || ''}</span>
+                        </div>
+                        <div class="wlc-ipa">${w.ipa || ''}</div>
                     </div>
-                    <button type="button" class="circle-btn list-speak-btn" style="width:36px; height:36px;">🔊</button>
+                    <button type="button" class="circle-btn list-speak-btn" aria-label="Nghe phát âm">${SPEAK_ICON}</button>
                 </div>
-                <div class="meaning-box ${blurMeaning ? 'blur-meaning' : ''}" style="font-weight:700; font-size:1.05rem; color:var(--theme); padding:6px 0;">
+                <div class="meaning-box ${blurMeaning ? 'blur-meaning' : ''}">
                     ${w.meaning || ''}
                 </div>
-                <div style="font-size:0.84rem; color:var(--text-secondary); border-top:1px dashed var(--border-color); padding-top:8px; display:flex; justify-content:space-between; align-items:center;">
-                    <span>${isKnown ? '✅ Đã thuộc' : '⏳ Đang học'}</span>
-                    <button type="button" class="pill-btn jump-card-btn" style="padding:4px 10px; font-size:0.76rem;">Xem Flashcard →</button>
+                <div class="wlc-footer">
+                    <span class="wlc-status ${isKnown ? 'is-done' : ''}">${isKnown ? '✓ Đã thuộc' : 'Đang học'}</span>
+                    <button type="button" class="pill-btn jump-card-btn">Mở Flashcard →</button>
                 </div>
             `;
             item.querySelector('.list-speak-btn').addEventListener('click', () => speak(w.word));
@@ -511,7 +570,7 @@
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'quiz-opt';
-            btn.textContent = `${idx + 1}. ${opt.meaning}`;
+            btn.textContent = `${String.fromCharCode(65 + idx)}. ${opt.meaning}`;
             btn.addEventListener('click', () => {
                 document.querySelectorAll('.quiz-opt').forEach(b => b.disabled = true);
                 if (opt.word === target.word) {
@@ -547,7 +606,6 @@
         const tp = topics[t];
         order = (tp.words || []).map((_, k) => k);
         c = 0;
-        // Giữ cố định 1 tông màu Tím Indigo phù hợp với trang web (không đổi màu theo chủ đề nữa)
 
         links.forEach(l => l.classList.toggle('active', +l.dataset.index === t));
         if (links[t]) links[t].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -577,7 +635,6 @@
 
     const flip = () => card.classList.toggle('flipped');
 
-    // Sự kiện nút bấm
     card.addEventListener('click', flip);
     $('speak').addEventListener('click', e => { e.stopPropagation(); const w = wordAt(); if (w) speak(w.word); });
     $('speak-slow').addEventListener('click', e => { e.stopPropagation(); const w = wordAt(); if (w) speak(w.word, 0.58); });
@@ -611,14 +668,14 @@
 
     $('accent-btn').addEventListener('click', () => {
         accent = accent === 'en-US' ? 'en-GB' : 'en-US';
-        $('accent-btn').textContent = accent === 'en-US' ? '🇺🇸 Giọng US' : '🇬🇧 Giọng UK';
+        $('accent-btn').textContent = accent === 'en-US' ? 'Giọng US' : 'Giọng UK';
         const w = wordAt();
         if (w) speak(w.word);
     });
 
     $('autospeak-btn').addEventListener('click', () => {
         autoSpeak = !autoSpeak;
-        $('autospeak-btn').textContent = autoSpeak ? '🔊 Tự đọc: Bật' : '🔊 Tự đọc: Tắt';
+        $('autospeak-btn').textContent = autoSpeak ? 'Tự đọc: Bật' : 'Tự đọc: Tắt';
         $('autospeak-btn').classList.toggle('active-toggle', autoSpeak);
     });
 
@@ -628,7 +685,7 @@
 
     $('toggle-blur-btn').addEventListener('click', () => {
         blurMeaning = !blurMeaning;
-        $('toggle-blur-btn').textContent = blurMeaning ? '👀 Hiện toàn bộ nghĩa' : '🙈 Che nghĩa tiếng Việt';
+        $('toggle-blur-btn').textContent = blurMeaning ? 'Hiện toàn bộ nghĩa' : 'Che nghĩa tiếng Việt';
         renderListMode();
     });
 

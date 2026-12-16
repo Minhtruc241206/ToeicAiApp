@@ -1,18 +1,22 @@
 from flask import render_template, request, redirect, url_for, session, jsonify
 import os
 from dotenv import load_dotenv
-from flask_login import LoginManager, login_user, current_user,login_required
+from flask_login import LoginManager, login_user, current_user, login_required
 from authlib.integrations.flask_client import OAuth
-from model import User, db, app, Word, Topic ,UserWord
+from werkzeug.middleware.proxy_fix import ProxyFix
+from model import User, db, app, Word, Topic, UserWord, init_and_seed_db
 import dao
 from flask_admin import Admin
 from flask_admin.contrib.sqla import ModelView
 
 
 load_dotenv()
+# Hỗ trợ HTTPS đúng chuẩn cho Google OAuth khi chạy sau reverse proxy (Render/Railway)
+app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)
 login_manager = LoginManager(app)
+login_manager.login_view = 'hellomain'
 oauth = OAuth(app)
-app.secret_key="NMT241206"
+app.secret_key = os.getenv("SECRET_KEY", "NMT241206")
 # -------------# quan tri admin
 admin = Admin(app, name="Quản trị TOEIC AI")
 class AuthenticatedView(ModelView):
@@ -36,9 +40,98 @@ def hellomain():
     return render_template('main.html')
 
 @app.route('/dashboard')
+@login_required
 def dashboard():
-    data=dao.getList()
-    return render_template('dashboard.html',data=data)
+    from datetime import date
+    data = dao.getList()
+    rows = Topic.query.order_by(Topic.id).all()
+    mastered_set = set(dao.get_user_mastered(current_user.id))
+
+    total_words = 0
+    mastered_count = 0
+    completed_topics = 0
+    topic_summaries = []
+    all_words = []
+
+    for tp in rows:
+        words = tp.words or []
+        w_len = len(words)
+        known = sum(1 for w in words if f"{tp.id}::{w.word}" in mastered_set)
+        total_words += w_len
+        mastered_count += known
+        if w_len > 0 and known == w_len:
+            completed_topics += 1
+        topic_summaries.append({
+            "id": tp.id,
+            "topic_en": tp.topic_en,
+            "topic_vi": tp.topic_vi,
+            "known": known,
+            "total": w_len,
+            "pct": round((known / w_len) * 100) if w_len else 0,
+        })
+        for w in words:
+            all_words.append({
+                "topic_id": tp.id,
+                "topic_en": tp.topic_en,
+                "word": w.word,
+                "ipa": w.ipa or "",
+                "pos": w.pos or "Vocab",
+                "meaning": w.meaning or "",
+                "example_en": w.example_en or "",
+                "example_vi": w.example_vi or "",
+            })
+
+    mastered_pct = round((mastered_count / total_words) * 100) if total_words else 0
+    next_topic = next((t for t in topic_summaries if t["known"] < t["total"]), topic_summaries[0] if topic_summaries else None)
+
+    # 4 chủ đề gợi ý bắt đầu từ chủ đề tiếp theo chưa hoàn thành
+    start_idx = next((i for i, t in enumerate(topic_summaries) if t["known"] < t["total"]), 0)
+    featured_topics = topic_summaries[start_idx:start_idx + 4]
+
+    # Từ vựng hôm nay + 3 đáp án nhiễu cho Mini Challenge trên Dashboard
+    word_of_day = None
+    mini_quiz_options = []
+    if all_words:
+        day_seed = date.today().toordinal()
+        wod_idx = day_seed % len(all_words)
+        word_of_day = all_words[wod_idx]
+        distractors = [w["meaning"] for i, w in enumerate(all_words) if i != wod_idx and w["meaning"] and w["meaning"] != word_of_day["meaning"]]
+        step = max(1, len(distractors) // 3) if distractors else 1
+        picked = [distractors[(day_seed + k * step) % len(distractors)] for k in range(min(3, len(distractors)))]
+        mini_quiz_options = [{"text": word_of_day["meaning"], "correct": True}] + [{"text": m, "correct": False} for m in picked]
+        # Đảo vị trí deterministic theo ngày
+        rot = day_seed % len(mini_quiz_options)
+        mini_quiz_options = mini_quiz_options[rot:] + mini_quiz_options[:rot]
+
+    if mastered_count >= 450:
+        level_label = "Bậc thầy 850+"
+    elif mastered_count >= 250:
+        level_label = "Nâng cao 750+"
+    elif mastered_count >= 100:
+        level_label = "Trung cấp 600+"
+    elif mastered_count >= 25:
+        level_label = "Cơ bản 450+"
+    else:
+        level_label = "Khởi đầu"
+
+    stats = {
+        "total_words": total_words or 600,
+        "mastered_count": mastered_count,
+        "mastered_pct": mastered_pct,
+        "completed_topics": completed_topics,
+        "total_topics": len(rows) or 50,
+        "level_label": level_label,
+    }
+
+    return render_template(
+        'dashboard.html',
+        data=data,
+        stats=stats,
+        next_topic=next_topic,
+        featured_topics=featured_topics,
+        word_of_day=word_of_day,
+        mini_quiz_options=mini_quiz_options,
+    )
 
 @app.route('/login/google')
 def login_google():
@@ -90,6 +183,7 @@ def policy():
     #         print(x.word)
     return render_template('policy.html')
 @app.route('/ai-quiz')
+@login_required
 def ToeicTesterAI():
     return render_template('index.html')
 
@@ -97,6 +191,7 @@ def ToeicTesterAI():
 def thongtin():
     return render_template('thongtin.html')
 @app.route('/topics')
+@login_required
 def topics():
 
     rows = Topic.query.order_by(Topic.id).all()  # đổi tên model cho đúng với bạn

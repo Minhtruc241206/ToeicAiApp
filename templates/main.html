@@ -1,63 +1,216 @@
 {%extends 'Layout/base.html'%}
 {%block content%}
 
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+<main class="flex-1 w-full">
+    <!-- ==================== SECTION 1: WARM SUNLIGHT HERO ==================== -->
+    <section class="relative overflow-hidden border-b border-amber-200/70">
+        <div class="pointer-events-none absolute -top-28 -left-20 w-[440px] h-[440px] rounded-full bg-amber-200/45 blur-3xl"></div>
+        <div class="pointer-events-none absolute bottom-0 right-0 w-[460px] h-[460px] rounded-full bg-teal-200/45 blur-3xl"></div>
 
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16 lg:py-20">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
 
+                <!-- LEFT: Friendly Human Value Prop + Google Login Gate -->
+                <div class="lg:col-span-6 space-y-6 fade-up">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-amber-200 shadow-sm text-xs font-bold text-teal-800">
+                        <span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span>
+                        <span>Học tiếng Anh TOEIC nhẹ nhàng &amp; nhớ lâu mỗi ngày</span>
+                    </div>
 
-    <main class="flex-1 max-w-6xl w-full mx-auto p-6">
+                    <h1 class="font-display text-4xl sm:text-5xl lg:text-[3.3rem] font-extrabold text-stone-900 tracking-tight leading-[1.15]">
+                        Chinh phục <span class="text-teal-700 underline decoration-amber-300 decoration-4 underline-offset-4">600 từ TOEIC</span> tự nhiên như đang trò chuyện.
+                    </h1>
 
-        <!-- KHU VỰC 1: ĐĂNG NHẬP -->
-        <section id="login-section" class="login-bg rounded-3xl py-10 sm:py-16 flex justify-center">
-            <div class="fade-up w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-100 p-8 sm:p-10 text-center">
+                    <p class="text-base sm:text-lg text-stone-600 leading-relaxed max-w-xl">
+                        Lật thẻ Flashcard 3D có giọng đọc US/UK, ôn theo 50 chủ đề thực tế và để trợ lý AI tạo đề Part 5 vừa sức với bạn. Đăng nhập Google để bắt đầu ngay và lưu trọn vẹn tiến độ học.
+                    </p>
 
-                <div class="mx-auto w-16 h-16 rounded-2xl overflow-hidden shadow-lg">
-                <img
-                    src="/static/img/bc42385225b6f42babcd6a65b914752c.jpg"
-                    alt="Logo"
-                    class="w-full h-full object-cover"
-                >
+                    <!-- Primary Action: bắt buộc đăng nhập Google mới vào học -->
+                    <div id="login-section" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1">
+                        {% if current_user.is_authenticated %}
+                        <a href="/dashboard"
+                           class="cursor-pointer inline-flex items-center justify-center gap-2.5 bg-teal-700 hover:bg-teal-800 text-white font-extrabold py-4 px-8 rounded-2xl border-b-4 border-teal-900 active:border-b-2 active:translate-y-0.5 shadow-lg shadow-teal-900/20 transition duration-150">
+                            <span>Vào bảng học tập của bạn</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+                        </a>
+                        {% else %}
+                        <a href="/login/google"
+                           class="cursor-pointer inline-flex items-center justify-center gap-3 bg-orange-500 hover:bg-orange-600 text-white font-extrabold py-4 px-8 rounded-2xl border-b-4 border-orange-700 active:border-b-2 active:translate-y-0.5 shadow-lg shadow-orange-500/25 transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500">
+                            <span class="w-6 h-6 rounded-full bg-white flex items-center justify-center shrink-0">
+                                <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="" class="w-4 h-4" aria-hidden="true">
+                            </span>
+                            <span>Đăng nhập bằng Google để bắt đầu học</span>
+                        </a>
+                        {% endif %}
+                    </div>
+
+                    <p class="text-xs font-medium text-stone-500 flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-teal-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                        <span>Miễn phí 100% • Đăng nhập an toàn qua Google để đồng bộ tiến độ học tập.</span>
+                    </p>
+
+                    <!-- Friendly Stats Pills -->
+                    <div class="grid grid-cols-3 gap-3 pt-2 max-w-lg">
+                        <div class="rounded-2xl bg-white border border-amber-200/80 p-3.5 shadow-sm">
+                            <p class="font-display text-2xl font-extrabold text-teal-700">600+</p>
+                            <p class="text-xs font-semibold text-stone-500 mt-0.5">Từ vựng cốt lõi</p>
+                        </div>
+                        <div class="rounded-2xl bg-white border border-amber-200/80 p-3.5 shadow-sm">
+                            <p class="font-display text-2xl font-extrabold text-orange-600">50</p>
+                            <p class="text-xs font-semibold text-stone-500 mt-0.5">Chủ đề gần gũi</p>
+                        </div>
+                        <div class="rounded-2xl bg-white border border-amber-200/80 p-3.5 shadow-sm">
+                            <p class="font-display text-2xl font-extrabold text-amber-600">Part 5</p>
+                            <p class="text-xs font-semibold text-stone-500 mt-0.5">AI chấm &amp; giải thích</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT: Fresh Unsplash Study Photo + Floating Cards -->
+                <div class="lg:col-span-6 relative fade-up">
+                    <div class="relative rounded-[28px] p-2.5 bg-white border-2 border-amber-200/80 shadow-2xl shadow-amber-900/10">
+                        <div class="relative rounded-[20px] overflow-hidden bg-teal-900">
+                            <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1200&q=80"
+                                 onerror="this.onerror=null;this.src='/static/img/toeic-smartcom-english_optimized-1200x900.jpg';"
+                                 alt="Sinh viên học tiếng Anh TOEIC cùng nhau"
+                                 class="w-full h-[320px] sm:h-[380px] object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-stone-900/80 via-stone-900/20 to-transparent"></div>
+
+                            <!-- Floating Warm Streak Card -->
+                            <div class="absolute top-4 right-4 bg-[#FFFBF5]/95 backdrop-blur-md border border-amber-200 rounded-2xl px-4 py-3 shadow-lg">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-extrabold text-sm border border-amber-200">86%</span>
+                                    <div>
+                                        <p class="text-xs font-extrabold text-stone-900">Tiến độ rất tốt!</p>
+                                        <p class="text-[11px] text-teal-700 font-bold">+12 từ mới hôm nay</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Floating Friendly Flashcard -->
+                            <div class="absolute bottom-4 left-4 right-4 bg-white/95 backdrop-blur-md rounded-2xl p-4 sm:p-5 text-stone-900 shadow-xl border border-amber-100">
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span class="px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 text-[11px] font-extrabold border border-teal-200">Chủ đề 01 • Contracts</span>
+                                    <span class="text-xs font-bold text-orange-600 flex items-center gap-1">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+                                        Nghe giọng US / UK
+                                    </span>
+                                </div>
+                                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                                    <div>
+                                        <span class="font-display text-xl sm:text-2xl font-extrabold text-stone-900">negotiation</span>
+                                        <span class="ml-2 font-mono text-xs text-stone-500">/nɪˌɡoʊʃiˈeɪʃn/</span>
+                                    </div>
+                                    <span class="text-sm font-extrabold text-teal-700">Sự đàm phán, thương lượng</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== SECTION 2: WARM BENTO SHOWCASE (KHÔNG CHO NHẢY VÀO HỌC KHI CHƯA LOGIN) ==================== -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+            <span class="inline-block px-3.5 py-1 rounded-full bg-teal-50 text-teal-800 text-xs font-extrabold uppercase tracking-widest border border-teal-200">
+                Khám phá tính năng bên trong
+            </span>
+            <h2 class="mt-3 font-display text-3xl sm:text-4xl font-extrabold text-stone-900 tracking-tight">
+                Mọi thứ bạn cần để yêu thích việc học TOEIC
+            </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+            <!-- Bento 1: Deep Forest Teal Card (7 cols) -->
+            <div class="md:col-span-7 relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0F766E] to-[#0D9488] text-white p-7 sm:p-9 shadow-xl shadow-teal-900/15 flex flex-col justify-between min-h-[280px]">
+                <div class="pointer-events-none absolute -top-16 -right-16 w-56 h-56 rounded-full bg-amber-300/20 blur-2xl"></div>
+                <div class="relative">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-bold mb-4">
+                        Phòng học 600 Từ vựng
+                    </span>
+                    <h3 class="font-display text-2xl sm:text-3xl font-extrabold leading-tight">Flashcard 3D, Bảng từ che nghĩa &amp; Phản xạ nhanh</h3>
+                    <p class="text-teal-50 text-sm sm:text-base mt-3 max-w-lg leading-relaxed">
+                        Học 50 chủ đề công sở với phiên âm rõ ràng, nút nghe chậm 0.6× cho người mới, câu ví dụ TOEIC và gia đình từ.
+                    </p>
+                </div>
+                <div class="relative mt-6 flex items-center justify-between pt-4 border-t border-white/20">
+                    <span class="text-xs font-bold text-amber-200">50 Chủ đề • 600+ Từ vựng</span>
+                    <a href="{% if current_user.is_authenticated %}/topics{% else %}/login/google{% endif %}" class="inline-flex items-center gap-1.5 font-extrabold text-sm hover:text-amber-200 transition">
+                        <span>{% if current_user.is_authenticated %}Mở phòng học{% else %}Đăng nhập để mở khóa{% endif %}</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+                    </a>
+                </div>
             </div>
 
-                <h2 class="mt-6 text-2xl font-extrabold text-slate-900">Chào mừng đến với dự án nhỏ của mình👋</h2>
-                <p class="mt-2 text-slate-500 text-sm leading-relaxed">
-                    Đăng nhập để bắt đầu luyện từ vựng TOEIC cùng AI và lưu lại tiến độ học của bạn.
-                </p>
+            <!-- Bento 2: Warm Sunset Coral-Orange Card (5 cols) -->
+            <div class="md:col-span-5 relative overflow-hidden rounded-3xl bg-gradient-to-br from-orange-500 to-amber-500 text-white p-7 sm:p-9 shadow-xl shadow-orange-500/20 flex flex-col justify-between min-h-[280px]">
+                <div class="pointer-events-none absolute -bottom-16 -right-16 w-52 h-52 rounded-full bg-white/20 blur-2xl"></div>
+                <div class="relative">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 border border-white/30 text-xs font-bold mb-4">
+                        Trợ lý AI Part 5
+                    </span>
+                    <h3 class="font-display text-2xl font-extrabold leading-tight">Tự tạo đề thi từ danh sách từ của bạn</h3>
+                    <p class="text-orange-50 text-sm mt-3 leading-relaxed">
+                        Chọn bộ từ mẫu 1-click hoặc dán các từ hay quên — AI tạo ngay bài trắc nghiệm có dịch tiếng Việt, giải thích và audio đọc câu.
+                    </p>
+                </div>
+                <div class="relative mt-6 flex items-center justify-between pt-4 border-t border-white/25">
+                    <span class="text-xs font-bold text-amber-100">Chấm điểm tức thì</span>
+                    <a href="{% if current_user.is_authenticated %}/ai-quiz{% else %}/login/google{% endif %}" class="inline-flex items-center gap-1.5 font-extrabold text-sm hover:text-amber-100 transition">
+                        <span>{% if current_user.is_authenticated %}Luyện đề ngay{% else %}Đăng nhập để luyện đề{% endif %}</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+                    </a>
+                </div>
+            </div>
 
-                <!-- Nút Google (do Google tự render) -->
-               <div class="mt-8 flex justify-center">
-    <!-- Nút Google trỏ thẳng về route Flask của bạn -->
-    <a href="/login/google" class="flex items-center justify-center bg-white border border-slate-300 rounded-full px-6 py-2.5 text-slate-700 font-medium hover:bg-slate-50 hover:shadow-md transition shadow-sm w-[300px]">
-
-        <!-- Logo Google -->
-        <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google Logo" class="w-5 h-5 mr-3">
-
-        <span>Đăng nhập bằng Google</span>
-    </a>
-</div>
-
-                <!-- Điểm nổi bật -->
-                <div class="mt-8 pt-6 border-t border-slate-100 grid grid-cols-3 gap-3 text-xs text-slate-500">
-                    <div class="flex flex-col items-center gap-1.5">
-                        <span class="w-9 h-9 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center text-base">📚</span>
-                        600 từ vựng
+            <!-- Bento 3: Soft Warm Honey Card (5 cols) -->
+            <div class="md:col-span-5 relative overflow-hidden rounded-3xl bg-[#FFF7E6] border-2 border-amber-200/90 text-stone-900 p-7 sm:p-8 shadow-sm flex flex-col justify-between">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-200/70 text-amber-900 text-xs font-extrabold mb-4">
+                        Theo dõi tiến độ
+                    </span>
+                    <h3 class="font-display text-2xl font-extrabold leading-tight text-stone-900">Nhớ sâu hơn nhờ đánh dấu từng từ</h3>
+                    <p class="text-stone-600 text-sm mt-2.5 leading-relaxed">
+                        Bấm phím <kbd class="px-1.5 py-0.5 rounded bg-white border border-amber-300 font-mono text-xs font-bold">M</kbd> để đánh dấu từ đã thuộc. Tiến độ tự động lưu theo tài khoản Google để bạn tiếp tục mọi lúc.
+                    </p>
+                </div>
+                <div class="mt-6 bg-white rounded-2xl p-4 border border-amber-200">
+                    <div class="flex justify-between text-xs font-bold mb-2 text-stone-700">
+                        <span>Mục tiêu 600 từ TOEIC</span>
+                        <span class="text-teal-700">72%</span>
                     </div>
-                    <div class="flex flex-col items-center gap-1.5">
-                        <span class="w-9 h-9 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center text-base">🤖</span>
-                        Tạo Đề thi bằng AI
-                    </div>
-                    <div class="flex flex-col items-center gap-1.5">
-                        <span class="w-9 h-9 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center text-base">📈</span>
-                        Lưu tiến độ
+                    <div class="h-3 bg-amber-100 rounded-full overflow-hidden">
+                        <div class="h-full w-[72%] bg-gradient-to-r from-teal-500 to-emerald-500 rounded-full"></div>
                     </div>
                 </div>
             </div>
-        </section>
 
-
-    </main>
-
-</body>
-
+            <!-- Bento 4: Fresh Unsplash Coffee & Laptop Study Photo Card (7 cols) -->
+            <div class="md:col-span-7 relative overflow-hidden rounded-3xl shadow-xl shadow-stone-900/10 min-h-[260px] flex items-end border-2 border-white">
+                <img src="https://images.unsplash.com/photo-1643148636637-58b3eb95cdad?auto=format&fit=crop&w=1200&q=80"
+                     onerror="this.onerror=null;this.src='/static/img/dbbfbfe0-45e7-4ffb-98e8-44053ac47d63.jpg';"
+                     alt="Bàn học tiếng Anh với laptop và sổ tay"
+                     class="absolute inset-0 w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-r from-stone-900/90 via-teal-950/75 to-teal-900/35"></div>
+                <div class="relative p-7 sm:p-9 text-white w-full">
+                    <span class="inline-block px-3 py-1 rounded-full bg-amber-400 text-stone-900 text-xs font-extrabold uppercase tracking-wider mb-3">
+                        Thói quen 15 phút mỗi ngày
+                    </span>
+                    <h3 class="font-display text-2xl sm:text-3xl font-extrabold max-w-lg leading-tight">
+                        Học đều từng chủ đề nhỏ — Tự tin bứt phá điểm số
+                    </h3>
+                    <div class="mt-5 flex flex-wrap gap-2.5 text-xs font-bold">
+                        <span class="px-3.5 py-1.5 rounded-xl bg-white/15 backdrop-blur-md border border-white/25">1. Lật thẻ Flashcard</span>
+                        <span class="px-3.5 py-1.5 rounded-xl bg-white/15 backdrop-blur-md border border-white/25">2. Che nghĩa tự nhẩm</span>
+                        <span class="px-3.5 py-1.5 rounded-xl bg-white/15 backdrop-blur-md border border-white/25">3. Làm đề AI Part 5</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
 
 {%endblock%}

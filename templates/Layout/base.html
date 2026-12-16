@@ -1,27 +1,29 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TOEIC Vocabulary Tester</title>
+    <title>ToeicAi — Học tiếng Anh TOEIC hứng thú mỗi ngày</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style2.css') }}">
     <script src="https://accounts.google.com/gsi/client" async defer></script>
-
 </head>
+<body class="warm-canvas min-h-screen flex flex-col text-stone-900 antialiased selection:bg-teal-600 selection:text-white">
 
 {%include 'Layout/header.html'%}
 
 {%block content%}
 {%endblock%}
 
+{%include 'Layout/footer.html'%}
+
 {% block scripts %}
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
 {% endblock %}
 
-{%include 'Layout/footer.html'%}
+</body>
 </html>

@@ -1,12 +1,44 @@
-<header class="app-header">
-        <div class="app-header__inner">
-            <h1 class="app-title">
-                <span class="app-logo">
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
-                </span>
-                <span>TOEIC PHƯỢNG LÊN ĐỒ V3.6</span>
-            </h1>
-            <span class="app-badge">Được phát triển bởi Model Gemini-4</span>
-        </div>
+<header class="sticky top-0 z-50 bg-[#FFFBF5]/92 backdrop-blur-md border-b border-amber-200/70 shadow-sm shadow-amber-900/5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <!-- Brand -->
+        <a href="{% if current_user.is_authenticated %}/dashboard{% else %}/{% endif %}" class="flex items-center gap-2.5 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 rounded-2xl">
+            <span class="w-10 h-10 rounded-2xl bg-gradient-to-br from-teal-600 to-emerald-500 text-white flex items-center justify-center shadow-md shadow-teal-700/20 group-hover:scale-105 transition" aria-hidden="true">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+            </span>
+            <div class="flex items-center gap-2">
+                <span class="font-display font-extrabold text-xl tracking-tight text-stone-900">Toeic<span class="text-teal-700">Ai</span></span>
+                <span class="hidden sm:inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">v3.6</span>
+            </div>
+        </a>
 
-    </header>
+        <!-- Navigation: chỉ hiện các khu vực học khi đã đăng nhập -->
+        {% if current_user.is_authenticated %}
+        <nav class="hidden md:flex items-center gap-1 bg-amber-100/50 p-1 rounded-2xl border border-amber-200/60" aria-label="Điều hướng chính">
+            <a href="/dashboard" class="px-4 py-1.5 text-sm font-bold text-stone-700 hover:text-teal-800 hover:bg-white rounded-xl transition">Bảng học tập</a>
+            <a href="/topics" class="px-4 py-1.5 text-sm font-bold text-stone-700 hover:text-teal-800 hover:bg-white rounded-xl transition">600 Từ vựng</a>
+            <a href="/ai-quiz" class="px-4 py-1.5 text-sm font-bold text-stone-700 hover:text-teal-800 hover:bg-white rounded-xl transition">Luyện đề AI</a>
+            <a href="/policy" class="px-4 py-1.5 text-sm font-bold text-stone-700 hover:text-teal-800 hover:bg-white rounded-xl transition">Chính sách</a>
+        </nav>
+
+        <div class="flex items-center gap-2.5">
+            <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-teal-50 text-teal-800 text-xs font-bold border border-teal-200">
+                <span class="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
+                <span>Trợ lý Gemini</span>
+            </span>
+            <a href="/topics" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-extrabold border-b-2 border-orange-700 active:translate-y-0.5 shadow-sm transition">
+                Học ngay
+            </a>
+        </div>
+        {% else %}
+        <div class="flex items-center gap-3">
+            <a href="/policy" class="hidden sm:inline-block px-3.5 py-1.5 text-sm font-bold text-stone-600 hover:text-teal-800 rounded-xl transition">Chính sách</a>
+            <a href="/login/google" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs sm:text-sm font-extrabold border-b-2 border-orange-700 active:translate-y-0.5 shadow-sm transition">
+                <span class="w-4 h-4 rounded-full bg-white flex items-center justify-center shrink-0">
+                    <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="" class="w-3 h-3" aria-hidden="true">
+                </span>
+                <span>Đăng nhập Google</span>
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</header>

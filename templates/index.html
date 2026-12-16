@@ -1,127 +1,233 @@
 {%extends 'Layout/base.html'%}
 {%block content%}
-<body class="min-h-screen flex flex-col">
 
-    <main class="app-main flex-grow w-full max-w-4xl mx-auto p-4 sm:p-6 relative">
+<main class="quiz-studio flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 relative">
 
-        <!-- Toast Notification Container -->
-        <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-        <!-- VIEW 1: Setup Section -->
-        <div id="view-setup" class="card setup">
-            <section class="step">
-                <div class="step__head">
-                    <span class="step__num">1</span>
+    <!-- Warm Forest-Teal Studio Hero Banner -->
+    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#134E4A] via-[#0F766E] to-[#0D9488] text-white p-7 sm:p-9 mb-8 shadow-xl shadow-teal-900/15">
+        <div class="pointer-events-none absolute -top-20 -right-16 w-72 h-72 rounded-full bg-amber-300/20 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-24 left-1/4 w-72 h-72 rounded-full bg-orange-400/15 blur-3xl"></div>
+
+        <div class="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div>
+                <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-400/20 border border-amber-300/35 text-xs font-extrabold text-amber-200 mb-3">
+                    <span class="w-2 h-2 rounded-full bg-amber-300"></span>
+                    <span>Phòng luyện đề TOEIC Part 5 • Trợ lý Gemini</span>
+                </div>
+                <h1 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+                    Tạo bài luyện từ vựng <span class="text-amber-300">đúng trình độ của bạn</span>
+                </h1>
+                <p class="text-sm sm:text-base text-teal-100 mt-2 max-w-2xl leading-relaxed">
+                    Chọn nhanh bộ từ mẫu bên dưới hoặc dán những từ bạn hay quên — AI sẽ tạo câu hỏi Part 5 gần gũi, chấm điểm ngay và đọc lại bằng giọng US/UK.
+                </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                <a href="/topics" class="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-extrabold text-white bg-orange-500 hover:bg-orange-600 border-b-2 border-orange-700 rounded-xl shadow-md transition">
+                    <span>Mở kho 600 từ</span>
+                </a>
+                <a href="/dashboard" class="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold text-teal-100 bg-white/15 hover:bg-white/25 border border-white/20 rounded-xl transition">
+                    <span>← Bảng học tập</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- VIEW 1: Setup Section -->
+    <div id="view-setup" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start fade-up">
+        <!-- Main Form Panel -->
+        <div class="lg:col-span-8 studio-card overflow-hidden">
+            <div class="h-2 w-full bg-gradient-to-r from-teal-600 via-amber-400 to-orange-500"></div>
+
+            <!-- Step 1: API Key -->
+            <section class="p-6 sm:p-8 border-b border-amber-100">
+                <div class="flex items-start gap-3.5 mb-4">
+                    <span class="step-pill">01</span>
                     <div>
-                        <h2 class="step__title">Configuration</h2>
-                        <p class="step__desc">Nhập API của Gemini vào đây để tạo câu hỏi</p>
+                        <h2 class="font-display text-lg font-extrabold text-stone-900">Kết nối Gemini API Key</h2>
+                        <p class="text-sm text-stone-500 mt-0.5">Khóa API chỉ dùng ngay trên trình duyệt của bạn, hoàn toàn riêng tư.</p>
                     </div>
                 </div>
-                <div class="field">
-                    <svg class="field__icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path></svg>
-                    <input type="password" id="api-key-input" class="input input--icon" placeholder="AIzaSy...">
+
+                <div class="relative">
+                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-teal-700 pointer-events-none" aria-hidden="true">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path></svg>
+                    </span>
+                    <input type="password" id="api-key-input" class="studio-input pl-11 pr-20" placeholder="Dán khóa Gemini API (AIzaSy...)">
+                    <button type="button" id="toggle-api-key" class="cursor-pointer absolute right-2.5 top-1/2 -translate-y-1/2 px-3 py-1.5 text-xs font-bold text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-lg transition">
+                        Hiện
+                    </button>
                 </div>
-                <p class="hint">
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
-                    <span>Khóa API của bạn chỉ được sử dụng cục bộ trong trình duyệt để kết nối với API của Google.</span>
-                </p>
             </section>
 
-            <section class="step">
-                <div class="step__head">
-                    <span class="step__num">2</span>
-                    <div>
-                        <h2 class="step__title">Vocabulary List</h2>
-                        <p class="step__desc">Dán từ vựng muốn kiểm tra vào để AI tạo câu hỏi</p>
+            <!-- Step 2: Vocabulary Input -->
+            <section class="p-6 sm:p-8">
+                <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+                    <div class="flex items-start gap-3.5">
+                        <span class="step-pill step-pill--coral">02</span>
+                        <div>
+                            <h2 class="font-display text-lg font-extrabold text-stone-900">Danh sách từ vựng muốn ôn</h2>
+                            <p class="text-sm text-stone-500 mt-0.5">Nhập các từ ngăn cách bằng dấu phẩy hoặc xuống dòng (từ 4 từ trở lên).</p>
+                        </div>
+                    </div>
+                    <span id="vocab-word-count" class="px-3.5 py-1 rounded-full bg-teal-700 text-white text-xs font-extrabold shadow-sm">
+                        0 từ
+                    </span>
+                </div>
+
+                <!-- Warm Pastel TOEIC Preset Packs -->
+                <div class="mb-4">
+                    <p class="text-xs font-extrabold uppercase tracking-wider text-teal-800 mb-2.5">Chọn nhanh bộ từ TOEIC mẫu (1-click):</p>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" class="preset-pack-btn preset--teal" data-words="abide by, agreement, assurance, cancellation, determine, engage, establish, obligate, party, provision, resolve, specific">
+                            Hợp đồng (Contracts)
+                        </button>
+                        <button type="button" class="preset-pack-btn preset--coral" data-words="attract, compare, competition, consume, convince, currently, fad, inspiration, market, persuasion, productive, satisfaction">
+                            Marketing &amp; Bán hàng
+                        </button>
+                        <button type="button" class="preset-pack-btn preset--emerald" data-words="accounting, accumulate, asset, audit, budget, build up, client, debt, outstanding, profitable, reconcile, turnover">
+                            Tài chính (Finance)
+                        </button>
+                        <button type="button" class="preset-pack-btn preset--amber" data-words="abundant, accomplishment, bring together, candidate, come up with, commensurate, match, profile, qualifications, recruit, submit, time-consuming">
+                            Nhân sự (HR)
+                        </button>
                     </div>
                 </div>
 
-                <textarea id="vocab-input" class="input" placeholder="Example: negotiation, characteristic, variety, implementation, temporary, satisfaction..."></textarea>
-                <p class="hint">
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    <span>Phân tách các từ bằng dấu phẩy hoặc xuống dòng. Một bài kiểm tra bao gồm tối đa 10 câu hỏi.</span>
-                </p>
+                <textarea id="vocab-input" rows="5" class="studio-input min-h-[155px] resize-y leading-relaxed" placeholder="Ví dụ: negotiation, characteristic, variety, implementation, temporary, satisfaction, deadline, proposal..."></textarea>
 
-                <div class="actions">
-                    <button id="btn-generate" class="btn btn-primary">
-                        <span>Tạo câu hỏi</span>
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                <div class="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <p class="text-xs font-medium text-stone-600 flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-teal-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span>AI tạo tối đa 25 câu trắc nghiệm Part 5 chuẩn ngữ cảnh thực tế.</span>
+                    </p>
+                    <button id="btn-generate" class="studio-btn-primary cursor-pointer shrink-0">
+                        <span>Tạo đề TOEIC ngay</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
                     </button>
                 </div>
             </section>
         </div>
 
-        <!-- VIEW 2: Loading State -->
-        <div id="view-loading" class="hidden card loading">
-            <div class="spinner"></div>
-            <h3 class="loading__title">Đang tạo TOEIC Quiz...</h3>
-            <p class="loading__text">Ai sẽ tạo chủ đề liên quan tới part 5 trong đề thi TOEIC.</p>
-        </div>
-
-        <!-- VIEW 3: Quiz Section -->
-        <div id="view-quiz" class="hidden">
-            <div class="quiz-bar">
-                <div class="quiz-bar__title">
-                    <span class="quiz-bar__icon">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
-                    </span>
-                    <h2>Vocabulary Test</h2>
-                </div>
-                <div class="quiz-bar__count">
-                    <span id="current-q-count">0</span><span>/</span><span id="total-q-count">0</span>
-                </div>
-            </div>
-
-            <div id="quiz-container" class="quiz-list">
-                <!-- Quiz questions dynamically injected here -->
-            </div>
-
-            <div class="finish-wrap">
-                <p class="finish-hint">Trả lời hết để xem đáp án.</p>
-                <button id="btn-finish" class="bg-slate-300 text-slate-500 cursor-not-allowed font-bold py-4 px-10 rounded-xl shadow-sm transition-colors text-lg" disabled>
-                    <span>Finish Quiz &amp; See Results</span>
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
-                </button>
-            </div>
-        </div>
-
-        <!-- VIEW 4: Results Section -->
-        <div id="view-results" class="hidden">
-            <div class="card results-hero">
-                <span class="results-icon">
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        <!-- Right Warm Guide Sidebar -->
+        <aside class="lg:col-span-4 space-y-5">
+            <div class="rounded-3xl bg-[#FFF7E6] border-2 border-amber-200 text-stone-900 p-6 sm:p-7 shadow-sm">
+                <span class="inline-block px-3 py-1 rounded-full bg-amber-200/80 text-amber-900 text-[11px] font-extrabold uppercase tracking-wider mb-4">
+                    Bài tập AI gồm những gì?
                 </span>
-                <h2 class="results-title">Quiz Completed!</h2>
-                <p class="results-sub">Here is how you did. Review every question below to learn from it.</p>
-
-                <div class="stats">
-                    <div class="stat">
-                        <span class="stat__num" id="res-total">0</span>
-                        <span class="stat__label">Total</span>
-                    </div>
-                    <div class="stat stat--ok">
-                        <span class="stat__num" id="res-correct">0</span>
-                        <span class="stat__label">Correct</span>
-                    </div>
-                    <div class="stat stat--bad">
-                        <span class="stat__num" id="res-incorrect">0</span>
-                        <span class="stat__label">Incorrect</span>
-                    </div>
-                    <div class="stat stat--brand">
-                        <span class="stat__num" id="res-accuracy">0%</span>
-                        <span class="stat__label">Accuracy</span>
-                    </div>
-                </div>
-
-                <button id="btn-restart" class="btn btn-secondary">Create New Quiz</button>
+                <ul class="space-y-4 text-sm text-stone-700">
+                    <li class="flex items-start gap-3">
+                        <span class="w-8 h-8 rounded-xl bg-teal-600 text-white flex items-center justify-center shrink-0 mt-0.5 font-extrabold text-xs">01</span>
+                        <span><strong class="text-stone-900">Câu hỏi sát đề thi:</strong> Ngữ cảnh văn phòng, hợp đồng, họp hành và chăm sóc khách hàng.</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <span class="w-8 h-8 rounded-xl bg-orange-500 text-white flex items-center justify-center shrink-0 mt-0.5 font-extrabold text-xs">02</span>
+                        <span><strong class="text-stone-900">Dịch &amp; giải thích dễ hiểu:</strong> Nêu rõ lý do chọn đáp án để bạn rút kinh nghiệm ngay.</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <span class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 mt-0.5 font-extrabold text-xs">03</span>
+                        <span><strong class="text-stone-900">Nghe giọng US &amp; UK:</strong> Nghe lại cả câu hoàn chỉnh giúp nhớ mặt chữ lẫn phát âm.</span>
+                    </li>
+                </ul>
             </div>
 
-            <div id="mistakes-container" class="review-list">
-                <!-- Explanations injected here -->
+            <div class="relative overflow-hidden rounded-3xl shadow-md min-h-[190px] flex items-end border-2 border-white">
+                <img src="https://images.unsplash.com/photo-1615914143778-1a1a6e50c5dd?auto=format&fit=crop&w=1000&q=80"
+                     onerror="this.onerror=null;this.src='/static/img/toeic-smartcom-english_optimized-1200x900.jpg';"
+                     alt="Luyện thi tiếng Anh TOEIC tập trung" class="absolute inset-0 w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-stone-900/90 via-teal-950/65 to-transparent"></div>
+                <div class="relative p-6 text-white">
+                    <p class="text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-1">Mẹo học nhớ lâu</p>
+                    <p class="text-sm text-stone-100 leading-relaxed">
+                        Ôn 12 từ ở mục <strong class="text-white">600 Từ vựng</strong> trước, sau đó dán các từ khó vào đây để kiểm tra lại nhé.
+                    </p>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- VIEW 2: Loading State -->
+    <div id="view-loading" class="hidden studio-card max-w-xl mx-auto p-12 text-center my-8">
+        <div class="studio-spinner mx-auto mb-5"></div>
+        <h3 class="font-display text-xl font-extrabold text-stone-900">Đang biên soạn đề TOEIC Part 5...</h3>
+        <p class="text-sm text-stone-600 mt-2">Trợ lý AI đang chuẩn bị câu hỏi, đáp án và phần giải thích chi tiết cho bạn.</p>
+    </div>
+
+    <!-- VIEW 3: Quiz Section -->
+    <div id="view-quiz" class="hidden max-w-4xl mx-auto">
+        <div class="sticky top-[72px] z-30 rounded-2xl bg-gradient-to-r from-[#134E4A] to-[#0F766E] text-white border border-teal-700 p-4 sm:p-5 mb-6 shadow-lg">
+            <div class="flex items-center justify-between gap-4 mb-3">
+                <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-xl bg-amber-400 text-stone-900 flex items-center justify-center font-extrabold" aria-hidden="true">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+                    </span>
+                    <div>
+                        <h2 class="font-display font-extrabold text-base sm:text-lg leading-tight">Bài kiểm tra từ vựng Part 5</h2>
+                        <p class="text-xs text-teal-100">Chọn đáp án đúng nhất cho từng câu</p>
+                    </div>
+                </div>
+                <div class="px-4 py-1.5 rounded-full bg-white/15 border border-white/25 text-white font-extrabold text-sm tabular-nums">
+                    <span id="current-q-count">0</span><span class="text-amber-300 mx-1">/</span><span id="total-q-count">0</span>
+                </div>
+            </div>
+            <div class="h-2.5 w-full bg-teal-950/40 rounded-full overflow-hidden">
+                <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-amber-300 to-orange-400 rounded-full transition-all duration-300" style="width: 0%"></div>
             </div>
         </div>
 
-    </main>
+        <div id="quiz-container" class="space-y-5">
+            <!-- Quiz questions dynamically injected here -->
+        </div>
 
-</body>
+        <div class="mt-8 studio-card p-6 text-center">
+            <p class="text-sm text-stone-600 mb-4 font-medium">Trả lời hết các câu hỏi để xem điểm số và phần giải thích chi tiết.</p>
+            <button id="btn-finish" class="inline-flex items-center justify-center gap-2 bg-stone-200 text-stone-500 cursor-not-allowed font-bold py-3.5 px-8 rounded-2xl transition text-base" disabled>
+                <span>Nộp bài &amp; Xem kết quả</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- VIEW 4: Results Section -->
+    <div id="view-results" class="hidden max-w-4xl mx-auto space-y-6">
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#134E4A] via-[#0F766E] to-[#0D9488] text-white p-8 sm:p-10 text-center shadow-xl">
+            <div class="relative">
+                <span class="w-16 h-16 mx-auto rounded-2xl bg-amber-400 text-stone-900 flex items-center justify-center mb-4 shadow-md" aria-hidden="true">
+                    <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </span>
+                <h2 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">Hoàn thành bài kiểm tra!</h2>
+                <p class="text-sm sm:text-base text-teal-100 mt-1.5">Xem lại từng câu bên dưới, nghe giọng đọc US/UK và ghi nhớ phần giải thích nhé.</p>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 my-7">
+                    <div class="rounded-2xl bg-white/15 border border-white/20 p-4">
+                        <span class="block text-3xl font-extrabold text-white tabular-nums" id="res-total">0</span>
+                        <span class="text-xs font-bold uppercase tracking-wider text-teal-100 mt-1 block">Tổng câu</span>
+                    </div>
+                    <div class="rounded-2xl bg-emerald-400/25 border border-emerald-300/40 p-4">
+                        <span class="block text-3xl font-extrabold text-emerald-200 tabular-nums" id="res-correct">0</span>
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-100 mt-1 block">Trả lời đúng</span>
+                    </div>
+                    <div class="rounded-2xl bg-orange-400/25 border border-orange-300/40 p-4">
+                        <span class="block text-3xl font-extrabold text-orange-200 tabular-nums" id="res-incorrect">0</span>
+                        <span class="text-xs font-bold uppercase tracking-wider text-orange-100 mt-1 block">Cần ôn lại</span>
+                    </div>
+                    <div class="rounded-2xl bg-amber-400/25 border border-amber-300/40 p-4">
+                        <span class="block text-3xl font-extrabold text-amber-200 tabular-nums" id="res-accuracy">0%</span>
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-100 mt-1 block">Độ chính xác</span>
+                    </div>
+                </div>
+
+                <button id="btn-restart" class="studio-btn-primary cursor-pointer">Tạo bài kiểm tra mới</button>
+            </div>
+        </div>
+
+        <div id="mistakes-container" class="space-y-4">
+            <!-- Explanations injected here -->
+        </div>
+    </div>
+
+</main>
+
 {%endblock%}
