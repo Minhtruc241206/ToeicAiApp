@@ -208,62 +208,94 @@
             <!-- RIGHT COLUMN (4 COLS): INTERACTIVE WIDGETS -->
             <aside class="lg:col-span-4 space-y-6">
 
-                <!-- Widget 1: TỪ VỰNG HÔM NAY (Word of the Day + Live Audio) -->
-                {% if word_of_day %}
-                <div class="bg-[#FFF7E6] rounded-3xl border-2 border-amber-200 p-6 shadow-sm">
+                <!-- Widget 1: 10 TỪ VỰNG HÔM NAY (Carousel có mũi tên trái/phải 2 bên, reset 0h VN) -->
+                {% if daily_words %}
+                <div class="relative bg-[#FFF7E6] rounded-3xl border-2 border-amber-200 p-6 shadow-sm">
+                    <!-- Mũi tên trái / phải đặt ngay giữa 2 bên card -->
+                    <button type="button" id="wod-prev-btn" aria-label="Từ trước"
+                            class="cursor-pointer absolute -left-3.5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-white hover:bg-teal-700 text-teal-800 hover:text-white border-2 border-amber-200 hover:border-teal-700 shadow-md flex items-center justify-center transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
+                    </button>
+                    <button type="button" id="wod-next-btn" aria-label="Từ tiếp theo"
+                            class="cursor-pointer absolute -right-3.5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-white hover:bg-teal-700 text-teal-800 hover:text-white border-2 border-amber-200 hover:border-teal-700 shadow-md flex items-center justify-center transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
+                    </button>
+
                     <div class="flex items-center justify-between gap-2 mb-3">
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-200/80 text-amber-900 text-[11px] font-extrabold uppercase tracking-wider">
-                            Từ vựng hôm nay
-                        </span>
+                        <div class="flex items-center gap-2">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-200/80 text-amber-900 text-[11px] font-extrabold uppercase tracking-wider">
+                                10 Từ hôm nay
+                            </span>
+                            <span id="wod-counter" class="text-xs font-extrabold text-teal-800 tabular-nums">1 / {{ daily_words | length }}</span>
+                        </div>
                         <button type="button" id="wod-speak-btn"
-                                data-word="{{ word_of_day.word }}"
                                 class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-teal-700 text-teal-800 hover:text-white border border-amber-300 text-xs font-extrabold shadow-sm transition">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
                             <span>Nghe</span>
                         </button>
                     </div>
 
-                    <div class="mt-2">
-                        <h3 class="font-display text-2xl font-extrabold text-stone-900">{{ word_of_day.word }}</h3>
+                    <div id="wod-body" class="mt-2 px-1">
+                        <h3 id="wod-word" class="font-display text-2xl font-extrabold text-stone-900"></h3>
                         <div class="flex flex-wrap items-center gap-2 mt-1.5">
-                            {% if word_of_day.ipa %}
-                            <span class="font-mono text-xs font-semibold text-teal-800 bg-white px-2.5 py-0.5 rounded-lg border border-amber-200">{{ word_of_day.ipa }}</span>
-                            {% endif %}
-                            <span class="text-[11px] font-extrabold uppercase text-orange-700 bg-orange-100 px-2 py-0.5 rounded-lg">{{ word_of_day.pos }}</span>
+                            <span id="wod-ipa" class="font-mono text-xs font-semibold text-teal-800 bg-white px-2.5 py-0.5 rounded-lg border border-amber-200"></span>
+                            <span id="wod-pos" class="text-[11px] font-extrabold uppercase text-orange-700 bg-orange-100 px-2 py-0.5 rounded-lg"></span>
                         </div>
-                        <p class="mt-3 font-extrabold text-base text-teal-900">{{ word_of_day.meaning }}</p>
-                        {% if word_of_day.example_en %}
-                        <div class="mt-3 p-3 rounded-xl bg-white/90 border border-amber-200/80 text-xs leading-relaxed">
-                            <p class="font-semibold text-stone-800">{{ word_of_day.example_en }}</p>
-                            {% if word_of_day.example_vi %}
-                            <p class="text-stone-500 mt-1">{{ word_of_day.example_vi }}</p>
-                            {% endif %}
+                        <p id="wod-meaning" class="mt-3 font-extrabold text-base text-teal-900"></p>
+                        <div id="wod-ex-box" class="mt-3 p-3 rounded-xl bg-white/90 border border-amber-200/80 text-xs leading-relaxed">
+                            <p id="wod-ex-en" class="font-semibold text-stone-800"></p>
+                            <p id="wod-ex-vi" class="text-stone-500 mt-1"></p>
                         </div>
-                        {% endif %}
                     </div>
+
+                    <p class="mt-3 text-[11px] font-semibold text-stone-500 text-center">
+                        Làm mới tự động vào 00:00 (giờ Việt Nam) · Ngày {{ daily_date }}
+                    </p>
                 </div>
                 {% endif %}
 
-                <!-- Widget 2: THỬ THÁCH NHANH 30 GIÂY (Interactive Mini Quiz) -->
-                {% if word_of_day and mini_quiz_options %}
-                <div class="bg-white rounded-3xl border-2 border-[#F0E4D2] p-6 shadow-sm">
+                <!-- Widget 2: THỬ THÁCH NHANH 30 GIÂY — 10 CÂU TỪ LOẠI TOEIC PART 5 DO GEMINI TẠO -->
+                {% if daily_words %}
+                <div class="relative bg-white rounded-3xl border-2 border-[#F0E4D2] p-6 shadow-sm">
+                    <!-- Mũi tên trái / phải đặt ngay giữa 2 bên card -->
+                    <button type="button" id="dq-prev-btn" aria-label="Câu trước"
+                            class="cursor-pointer absolute -left-3.5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-white hover:bg-orange-500 text-stone-700 hover:text-white border-2 border-[#F0E4D2] hover:border-orange-500 shadow-md flex items-center justify-center transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
+                    </button>
+                    <button type="button" id="dq-next-btn" aria-label="Câu tiếp theo"
+                            class="cursor-pointer absolute -right-3.5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-white hover:bg-orange-500 text-stone-700 hover:text-white border-2 border-[#F0E4D2] hover:border-orange-500 shadow-md flex items-center justify-center transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
+                    </button>
+
                     <div class="flex items-center justify-between gap-2 mb-3">
-                        <span class="text-xs font-extrabold uppercase tracking-wider text-orange-600">Thử thách nhanh 30 giây</span>
-                        <span id="dash-quiz-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-600">1 câu</span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-orange-600">Thử thách từ loại</span>
+                            <span id="dq-counter" class="text-xs font-extrabold text-stone-500 tabular-nums">1 / 10</span>
+                        </div>
+                        <span id="dash-quiz-badge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">0/10 đúng</span>
                     </div>
-                    <p class="text-sm text-stone-600 mb-3">
-                        Nghĩa đúng của từ <strong class="text-teal-800 font-display text-base">"{{ word_of_day.word }}"</strong> là gì?
-                    </p>
-                    <div id="dash-mini-quiz" class="space-y-2">
-                        {% for opt in mini_quiz_options %}
-                        <button type="button"
-                                data-correct="{{ 'true' if opt.correct else 'false' }}"
-                                class="dash-quiz-opt cursor-pointer w-full text-left px-3.5 py-2.5 rounded-xl border-2 border-[#E7E0D5] bg-[#FFFDF9] hover:border-teal-500 hover:bg-teal-50 text-xs sm:text-sm font-bold text-stone-800 transition">
-                            {{ ['A', 'B', 'C', 'D'][loop.index0] }}. {{ opt.text }}
-                        </button>
-                        {% endfor %}
+
+                    <!-- Loading skeleton -->
+                    <div id="dq-loading" class="py-8 text-center space-y-2.5">
+                        <div class="studio-spinner mx-auto" style="width:32px;height:32px;border-width:3px;"></div>
+                        <p class="text-xs font-semibold text-stone-500">Gemini AI đang chuẩn bị 10 câu từ loại Part 5 hôm nay...</p>
                     </div>
-                    <p id="dash-quiz-feedback" class="hidden mt-3 text-xs font-extrabold rounded-xl px-3 py-2"></p>
+
+                    <!-- Quiz body -->
+                    <div id="dq-body" class="hidden px-1">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span id="dq-root-word" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-900"></span>
+                            <button type="button" id="dq-speak-btn" class="hidden cursor-pointer inline-flex items-center gap-1 text-[11px] font-bold text-teal-700 hover:text-orange-600 transition">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+                                <span>Nghe câu</span>
+                            </button>
+                        </div>
+
+                        <p id="dq-question" class="text-sm font-bold text-stone-800 leading-relaxed mb-3.5"></p>
+                        <div id="dash-mini-quiz" class="space-y-2"></div>
+
+                        <div id="dash-quiz-feedback" class="hidden mt-3 text-xs rounded-xl p-3 space-y-1"></div>
+                    </div>
                 </div>
                 {% endif %}
 
@@ -318,58 +350,200 @@
             });
         }
 
-        // 3. Nút nghe phát âm Từ vựng hôm nay (Mobile-friendly Web Speech)
-        const wodBtn = document.getElementById('wod-speak-btn');
-        if (wodBtn) {
-            wodBtn.addEventListener('click', () => {
-                const word = wodBtn.dataset.word;
-                if (!word || !('speechSynthesis' in window)) return;
-                window.speechSynthesis.cancel();
-                if (window.speechSynthesis.paused) window.speechSynthesis.resume();
-                const u = new SpeechSynthesisUtterance(word);
-                u.lang = 'en-US';
-                u.rate = 0.9;
-                const voices = window.speechSynthesis.getVoices() || [];
-                const v = voices.find(x => x.lang && x.lang.toLowerCase() === 'en-us') || voices.find(x => x.lang && x.lang.toLowerCase().startsWith('en'));
-                if (v) u.voice = v;
-                window.speechSynthesis.speak(u);
+        // 3. Carousel 10 Từ vựng hôm nay (reset 0h VN)
+        const dailyDate = {{ daily_date | tojson }};
+        const dailyWords = {{ (daily_words or []) | tojson }};
+        let wodIdx = 0;
+
+        function renderWod() {
+            if (!dailyWords.length) return;
+            const w = dailyWords[wodIdx];
+            const body = document.getElementById('wod-body');
+            if (body) {
+                body.classList.remove('card-slide-in');
+                void body.offsetWidth;
+                body.classList.add('card-slide-in');
+            }
+            const cEl = document.getElementById('wod-counter');
+            if (cEl) cEl.textContent = `${wodIdx + 1} / ${dailyWords.length}`;
+            document.getElementById('wod-word').textContent = w.word || '';
+            const ipaEl = document.getElementById('wod-ipa');
+            if (ipaEl) {
+                ipaEl.textContent = w.ipa || '';
+                ipaEl.classList.toggle('hidden', !w.ipa);
+            }
+            document.getElementById('wod-pos').textContent = w.pos || 'Vocab';
+            document.getElementById('wod-meaning').textContent = w.meaning || '';
+            const exBox = document.getElementById('wod-ex-box');
+            if (exBox) {
+                exBox.classList.toggle('hidden', !w.example_en);
+                document.getElementById('wod-ex-en').textContent = w.example_en || '';
+                document.getElementById('wod-ex-vi').textContent = w.example_vi || '';
+            }
+        }
+
+        if (dailyWords.length) {
+            renderWod();
+            document.getElementById('wod-prev-btn')?.addEventListener('click', () => {
+                wodIdx = (wodIdx - 1 + dailyWords.length) % dailyWords.length;
+                renderWod();
+            });
+            document.getElementById('wod-next-btn')?.addEventListener('click', () => {
+                wodIdx = (wodIdx + 1) % dailyWords.length;
+                renderWod();
+            });
+            document.getElementById('wod-speak-btn')?.addEventListener('click', () => {
+                const w = dailyWords[wodIdx];
+                if (!w || !w.word) return;
+                if (typeof window.playToeicAudio === 'function') {
+                    window.playToeicAudio(w.word, 'en-US', 1.0);
+                }
             });
         }
 
-        // 4. Mini Quick Challenge tương tác ngay trên Dashboard
-        const quizBtns = document.querySelectorAll('.dash-quiz-opt');
-        const feedback = document.getElementById('dash-quiz-feedback');
-        const badge = document.getElementById('dash-quiz-badge');
-        quizBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                const isRight = btn.dataset.correct === 'true';
-                quizBtns.forEach(b => {
-                    b.disabled = true;
-                    if (b.dataset.correct === 'true') {
-                        b.classList.add('!border-emerald-500', '!bg-emerald-50', '!text-emerald-800');
-                    }
-                });
-                if (!isRight) {
-                    btn.classList.add('!border-rose-500', '!bg-rose-50', '!text-rose-800');
-                }
-                if (feedback) {
-                    feedback.classList.remove('hidden');
-                    if (isRight) {
-                        feedback.className = 'mt-3 text-xs font-extrabold rounded-xl px-3.5 py-2.5 bg-emerald-50 text-emerald-800 border border-emerald-200';
-                        feedback.textContent = 'Chính xác! Bạn nhớ từ rất tốt — tiếp tục vào phòng học nhé.';
-                    } else {
-                        feedback.className = 'mt-3 text-xs font-extrabold rounded-xl px-3.5 py-2.5 bg-orange-50 text-orange-800 border border-orange-200';
-                        feedback.textContent = 'Chưa đúng rồi! Đáp án đúng đã được tô xanh bên trên.';
-                    }
-                }
-                if (badge) {
-                    badge.textContent = isRight ? 'Đúng ✓' : 'Đã ôn';
-                    badge.className = isRight
-                        ? 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800'
-                        : 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800';
+        // 4. Carousel 10 Câu trắc nghiệm từ loại TOEIC Part 5 (độc lập theo tài khoản, chỉ gọi Gemini 1 lần/ngày VN)
+        let dqQuestions = {{ (cached_daily_quiz or []) | tojson }};
+        let dqIdx = 0;
+        const dqStorageKey = `toeic_daily_quiz_u{{ current_user.id }}_${dailyDate}`;
+        let dqAnswers = {{ (cached_daily_answers or {}) | tojson }};
+        try {
+            const localAns = JSON.parse(localStorage.getItem(dqStorageKey) || '{}');
+            dqAnswers = Object.assign({}, localAns, dqAnswers);
+        } catch (e) {}
+        let dqCelebrated = Object.keys(dqAnswers).length >= 10;
+
+        function updateDqScoreBadge() {
+            const badge = document.getElementById('dash-quiz-badge');
+            if (!badge || !dqQuestions.length) return;
+            let rightCount = 0;
+            let answeredCount = 0;
+            dqQuestions.forEach((q, i) => {
+                if (dqAnswers[i] !== undefined) {
+                    answeredCount++;
+                    if (dqAnswers[i] === q.correctIndex) rightCount++;
                 }
             });
-        });
+            badge.textContent = `${rightCount}/${dqQuestions.length} đúng`;
+            if (answeredCount === dqQuestions.length && !dqCelebrated) {
+                dqCelebrated = true;
+                if (typeof window.launchConfetti === 'function') window.launchConfetti(90);
+            }
+        }
+
+        function renderDq() {
+            if (!dqQuestions.length) return;
+            const q = dqQuestions[dqIdx];
+            const body = document.getElementById('dq-body');
+            if (body) {
+                body.classList.remove('card-slide-in');
+                void body.offsetWidth;
+                body.classList.add('card-slide-in');
+            }
+            document.getElementById('dq-counter').textContent = `${dqIdx + 1} / ${dqQuestions.length}`;
+            document.getElementById('dq-root-word').textContent = `Từ gốc: ${q.word || (dailyWords[dqIdx]?.word || '')}`;
+            document.getElementById('dq-question').innerHTML = (q.question || '').replace(/_+/g, '<span class="px-2 py-0.5 mx-0.5 rounded bg-amber-100 text-amber-900 font-extrabold">______</span>');
+
+            const optWrap = document.getElementById('dash-mini-quiz');
+            const fb = document.getElementById('dash-quiz-feedback');
+            const speakBtn = document.getElementById('dq-speak-btn');
+            optWrap.replaceChildren();
+
+            const chosen = dqAnswers[dqIdx];
+            const isAnswered = chosen !== undefined;
+
+            (q.options || []).forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'dash-quiz-opt cursor-pointer w-full text-left px-3.5 py-2.5 rounded-xl border-2 border-[#E7E0D5] bg-[#FFFDF9] hover:border-teal-500 hover:bg-teal-50 text-xs sm:text-sm font-bold text-stone-800 transition';
+                btn.textContent = `${['A', 'B', 'C', 'D'][idx]}. ${opt}`;
+
+                if (isAnswered) {
+                    btn.disabled = true;
+                    if (idx === q.correctIndex) {
+                        btn.classList.add('!border-emerald-500', '!bg-emerald-50', '!text-emerald-800');
+                    } else if (idx === chosen) {
+                        btn.classList.add('!border-rose-500', '!bg-rose-50', '!text-rose-800');
+                    }
+                } else {
+                    btn.addEventListener('click', () => {
+                        dqAnswers[String(dqIdx)] = idx;
+                        localStorage.setItem(dqStorageKey, JSON.stringify(dqAnswers));
+                        fetch('/api/daily-challenge/answer', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ q_index: dqIdx, choice_index: idx }),
+                        }).catch(() => {});
+                        renderDq();
+                        updateDqScoreBadge();
+                    });
+                }
+                optWrap.appendChild(btn);
+            });
+
+            if (isAnswered) {
+                const isRight = chosen === q.correctIndex;
+                fb.classList.remove('hidden');
+                fb.className = isRight
+                    ? 'mt-3 text-xs rounded-xl p-3 space-y-1 bg-emerald-50 text-emerald-900 border border-emerald-200'
+                    : 'mt-3 text-xs rounded-xl p-3 space-y-1 bg-orange-50 text-orange-950 border border-orange-200';
+                fb.innerHTML = `
+                    <p class="font-extrabold">${isRight ? '✓ Chính xác!' : `✗ Chưa đúng — Đáp án: ${q.options[q.correctIndex]}`}</p>
+                    ${q.translation ? `<p class="italic opacity-90">${q.translation}</p>` : ''}
+                    ${q.explanation ? `<p class="leading-relaxed">${q.explanation}</p>` : ''}
+                `;
+                if (speakBtn) {
+                    speakBtn.classList.remove('hidden');
+                    const fullSentence = (q.question || '').replace(/_+/g, q.options[q.correctIndex] || '');
+                    speakBtn.onclick = () => {
+                        if (typeof window.playToeicAudio === 'function') window.playToeicAudio(fullSentence, 'en-US', 0.95);
+                    };
+                }
+            } else {
+                fb.classList.add('hidden');
+                if (speakBtn) speakBtn.classList.add('hidden');
+            }
+        }
+
+        if (dailyWords.length) {
+            if (dqQuestions.length) {
+                // Đã có bộ đề của tài khoản này trong ngày hôm nay -> hiển thị ngay lập tức, KHÔNG gọi lại Gemini!
+                document.getElementById('dq-loading')?.classList.add('hidden');
+                document.getElementById('dq-body')?.classList.remove('hidden');
+                renderDq();
+                updateDqScoreBadge();
+            } else {
+                // Lần đầu tiên trong ngày tài khoản này mở Dashboard -> gọi Gemini 1 lần duy nhất rồi lưu DB
+                fetch('/api/daily-challenge')
+                    .then(r => r.json())
+                    .then(res => {
+                        dqQuestions = res.questions || [];
+                        if (res.answers && typeof res.answers === 'object') {
+                            dqAnswers = Object.assign({}, dqAnswers, res.answers);
+                        }
+                        document.getElementById('dq-loading')?.classList.add('hidden');
+                        if (dqQuestions.length) {
+                            document.getElementById('dq-body')?.classList.remove('hidden');
+                            renderDq();
+                            updateDqScoreBadge();
+                        }
+                    })
+                    .catch(() => {
+                        const ld = document.getElementById('dq-loading');
+                        if (ld) ld.innerHTML = '<p class="text-xs text-rose-600 font-bold">Không tải được thử thách hôm nay. Hãy tải lại trang.</p>';
+                    });
+            }
+
+            document.getElementById('dq-prev-btn')?.addEventListener('click', () => {
+                if (!dqQuestions.length) return;
+                dqIdx = (dqIdx - 1 + dqQuestions.length) % dqQuestions.length;
+                renderDq();
+            });
+            document.getElementById('dq-next-btn')?.addEventListener('click', () => {
+                if (!dqQuestions.length) return;
+                dqIdx = (dqIdx + 1) % dqQuestions.length;
+                renderDq();
+            });
+        }
     })();
 </script>
 {%endblock%}

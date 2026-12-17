@@ -75,6 +75,16 @@ class UserWord(db.Model):
     updated_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 
+class UserDailyChallenge(db.Model):
+    """Lưu riêng theo từng tài khoản & ngày VN (YYYY-MM-DD): 10 câu Gemini tạo + đáp án user đã chọn."""
+    __tablename__ = 'user_daily_challenge'
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), primary_key=True)
+    date_key = db.Column(db.String(20), primary_key=True)
+    questions_json = db.Column(db.Text, nullable=False)
+    answers_json = db.Column(db.Text, nullable=False, default='{}')
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+
 def init_and_seed_db():
     """Tạo bảng nếu chưa có và tự nạp 50 chủ đề + 600 từ vựng khi DB còn trống (không ghi đè dữ liệu user)."""
     db.create_all()

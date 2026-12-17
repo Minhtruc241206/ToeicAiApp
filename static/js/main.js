@@ -22,20 +22,11 @@
 
         // --- Event Listeners (guarded so main.js never throws on other pages) ---
         const btnRestart = document.getElementById('btn-restart');
-        const toggleApiKeyBtn = document.getElementById('toggle-api-key');
         const vocabWordCountEl = document.getElementById('vocab-word-count');
 
         if (btnGenerate) btnGenerate.addEventListener('click', startQuizGeneration);
         if (btnFinish) btnFinish.addEventListener('click', showResultsView);
         if (btnRestart) btnRestart.addEventListener('click', resetApp);
-
-        if (toggleApiKeyBtn && inputApiKey) {
-            toggleApiKeyBtn.addEventListener('click', () => {
-                const isPwd = inputApiKey.type === 'password';
-                inputApiKey.type = isPwd ? 'text' : 'password';
-                toggleApiKeyBtn.textContent = isPwd ? 'Ẩn' : 'Hiện';
-            });
-        }
 
         function updateVocabCount() {
             if (!vocabWordCountEl || !inputVocab) return;
@@ -46,14 +37,173 @@
         }
         if (inputVocab) {
             inputVocab.addEventListener('input', updateVocabCount);
-            document.querySelectorAll('.preset-pack-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    inputVocab.value = btn.dataset.words || '';
+        }
+
+        // --- Multi-select Topic Dropdown (50+ TOEIC Topics) ---
+        const msWrap = document.getElementById('topic-multiselect');
+        const msTrigger = document.getElementById('topic-dropdown-trigger');
+        const msPanel = document.getElementById('topic-dropdown-panel');
+        const msChevron = document.getElementById('topic-dropdown-chevron');
+        const msLabel = document.getElementById('topic-dropdown-label');
+        const msSearch = document.getElementById('topic-dropdown-search');
+        const msClearAll = document.getElementById('topic-clear-all');
+        const msChips = document.getElementById('selected-topic-chips');
+        const msBadge = document.getElementById('selected-topics-badge');
+
+        if (msWrap && msTrigger && msPanel) {
+            const checkboxes = Array.from(msWrap.querySelectorAll('.topic-checkbox'));
+            const rows = Array.from(msWrap.querySelectorAll('.topic-opt-row'));
+            const normVi = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+
+            function syncSelectedTopics() {
+                const checked = checkboxes.filter(cb => cb.checked);
+                if (msBadge) msBadge.textContent = `${checked.length} chủ đề`;
+                if (msLabel) {
+                    msLabel.textContent = checked.length
+                        ? `Đã chọn ${checked.length} chủ đề: ${checked.slice(0, 2).map(c => c.dataset.title).join(', ')}${checked.length > 2 ? ` +${checked.length - 2}` : ''}`
+                        : 'Bấm để chọn chủ đề từ vựng TOEIC (hỗ trợ chọn nhiều)...';
+                }
+
+                if (msChips) {
+                    msChips.replaceChildren();
+                    checked.forEach(cb => {
+                        const chip = document.createElement('span');
+                        chip.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200 text-xs font-bold';
+                        chip.innerHTML = `<span>${cb.dataset.title}</span><button type="button" class="cursor-pointer hover:text-orange-600 font-extrabold ml-0.5" aria-label="Bỏ chọn">×</button>`;
+                        chip.querySelector('button').addEventListener('click', () => {
+                            cb.checked = false;
+                            syncSelectedTopics();
+                        });
+                        msChips.appendChild(chip);
+                    });
+                }
+
+                if (inputVocab) {
+                    const allWords = [];
+                    const seen = new Set();
+                    checked.forEach(cb => {
+                        (cb.dataset.words || '').split(',').forEach(w => {
+                            const clean = w.trim();
+                            if (clean && !seen.has(clean.toLowerCase())) {
+                                seen.add(clean.toLowerCase());
+                                allWords.push(clean);
+                            }
+                        });
+                    });
+                    inputVocab.value = allWords.join(', ');
                     updateVocabCount();
-                    inputVocab.focus();
+                }
+            }
+
+            msTrigger.addEventListener('click', () => {
+                const isOpen = !msPanel.classList.contains('hidden');
+                msPanel.classList.toggle('hidden', isOpen);
+                if (msChevron) msChevron.classList.toggle('rotate-180', !isOpen);
+                if (!isOpen && msSearch) setTimeout(() => msSearch.focus(), 50);
+            });
+
+            document.addEventListener('click', e => {
+                if (!msWrap.contains(e.target)) {
+                    msPanel.classList.add('hidden');
+                    if (msChevron) msChevron.classList.remove('rotate-180');
+                }
+            });
+
+            checkboxes.forEach(cb => cb.addEventListener('change', syncSelectedTopics));
+
+            if (msClearAll) {
+                msClearAll.addEventListener('click', () => {
+                    checkboxes.forEach(cb => { cb.checked = false; });
+                    syncSelectedTopics();
                 });
+            }
+
+            if (msSearch) {
+                msSearch.addEventListener('input', e => {
+                    const q = normVi(e.target.value.trim());
+                    rows.forEach(row => {
+                        row.classList.toggle('hidden', !normVi(row.dataset.search).includes(q));
+                    });
+                });
+            }
+        }
+
+        // --- Global Delightful Visual Effects: Click Ripple + Confetti Celebration ---
+        const _prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        if (!_prefersReducedMotion) {
+            document.addEventListener('pointerdown', e => {
+                const target = e.target.closest('button, a.studio-btn-primary, .quiz-option, .dash-quiz-opt');
+                if (!target || target.disabled) return;
+                const rect = target.getBoundingClientRect();
+                if (rect.width < 24 || rect.height < 24) return;
+                const pos = getComputedStyle(target).position;
+                if (pos === 'static') target.style.position = 'relative';
+                target.style.overflow = 'hidden';
+
+                const ripple = document.createElement('span');
+                ripple.className = 'ui-click-ripple';
+                const size = Math.max(rect.width, rect.height) * 1.4;
+                ripple.style.width = ripple.style.height = `${size}px`;
+                ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+                ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+                target.appendChild(ripple);
+                setTimeout(() => ripple.remove(), 550);
             });
         }
+
+        window.launchConfetti = function launchConfetti(particleCount = 75) {
+            if (_prefersReducedMotion) return;
+            const canvas = document.createElement('canvas');
+            canvas.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999;';
+            document.body.appendChild(canvas);
+            const ctx = canvas.getContext('2d');
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = window.innerWidth * dpr;
+            canvas.height = window.innerHeight * dpr;
+            ctx.scale(dpr, dpr);
+
+            const colors = ['#0f766e', '#f97316', '#fbbf24', '#10b981', '#06b6d4', '#fb7185'];
+            const pieces = Array.from({ length: particleCount }, () => ({
+                x: window.innerWidth * (0.2 + Math.random() * 0.6),
+                y: window.innerHeight * 0.35 + (Math.random() - 0.5) * 60,
+                vx: (Math.random() - 0.5) * 12,
+                vy: -Math.random() * 11 - 4,
+                size: 6 + Math.random() * 6,
+                rot: Math.random() * Math.PI * 2,
+                vrot: (Math.random() - 0.5) * 0.25,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                life: 1,
+            }));
+
+            let frame = 0;
+            function tick() {
+                frame++;
+                ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+                let alive = false;
+                pieces.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.34;
+                    p.vx *= 0.99;
+                    p.rot += p.vrot;
+                    p.life -= 0.012;
+                    if (p.life > 0 && p.y < window.innerHeight + 30) {
+                        alive = true;
+                        ctx.save();
+                        ctx.globalAlpha = Math.max(0, p.life);
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate(p.rot);
+                        ctx.fillStyle = p.color;
+                        ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+                        ctx.restore();
+                    }
+                });
+                if (alive && frame < 140) requestAnimationFrame(tick);
+                else canvas.remove();
+            }
+            requestAnimationFrame(tick);
+        };
 
         // --- Utility ---
         function switchView(viewName) {
@@ -80,30 +230,20 @@
             }, 4000);
         }
 
-        // --- Core Logic ---
+        // --- Core Logic (Calls secure backend /api/generate-quiz using server GEMINI_API_KEY) ---
         async function startQuizGeneration() {
-            state.apiKey = inputApiKey.value.trim();
-            const rawText = inputVocab.value.trim();
-
-            if (!state.apiKey) {
-                // If in an environment that auto-injects, we could allow empty,
-                // but since user requested a field, we'll enforce it to ensure it runs correctly everywhere.
-                showToast("Please enter your Gemini API Key.");
-                inputApiKey.focus();
-                return;
-            }
+            const rawText = inputVocab ? inputVocab.value.trim() : '';
 
             if (!rawText) {
-                showToast("Please enter a list of vocabulary words.");
-                inputVocab.focus();
+                showToast("Vui lòng chọn ít nhất 1 chủ đề hoặc nhập danh sách từ vựng.");
+                if (inputVocab) inputVocab.focus();
                 return;
             }
 
-            // Parse words, remove empty strings
             state.vocabList = rawText.split(/[\n,]+/).map(w => w.trim()).filter(w => w.length > 0);
 
-            if (state.vocabList.length === 0) {
-                showToast("Could not find valid words. Please check your formatting.");
+            if (state.vocabList.length < 4) {
+                showToast("Vui lòng chọn hoặc nhập ít nhất 4 từ vựng để tạo đủ 4 đáp án.");
                 return;
             }
 
@@ -114,79 +254,28 @@
                 if (state.quizData && state.quizData.length > 0) {
                     renderQuiz();
                 } else {
-                    throw new Error("API returned empty data.");
+                    throw new Error("Không nhận được câu hỏi nào từ AI.");
                 }
             } catch (error) {
                 console.error("Quiz Gen Error:", error);
-                showToast(`Error: ${error.message}`);
+                showToast(`Lỗi: ${error.message}`);
                 switchView('setup');
             }
         }
 
         async function fetchFromGeminiAPI() {
-            // Using gemini-3-flash-preview for text generation as per best practices
-            const modelName = 'gemini-3.5-flash-lite';
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${state.apiKey}`;
-
-            const systemInstruction = `You are a strict TOEIC English vocabulary tester.
-The user will provide a list of English words.
-Your task is to generate a multiple-choice test based ONLY on those words.
-Rules for EVERY question:
-1. The question must be a complete English sentence with a blank space represented by "______".
-2. The context of the sentence must reflect real TOEIC test scenarios (Business, Meetings, HR, Travel, Office, Customer Service).
-3. Provide exactly 4 options.
-4. ALL 4 options (the correct answer and the 3 distractors) MUST be chosen strictly from the vocabulary list provided by the user. Do not use any words outside the provided list.
-5. The correct answer must logically fit the blank perfectly, while the other 3 words from the list act as distractors.
-6. Randomize the position of the correct answer among the 4 options so it is not always in the same place.
-7. Return the data as a JSON array matching the provided schema exactly.`;
-
-            const userPrompt = `Here is my vocabulary list: \n${state.vocabList.join(', ')}\n\nCreate a TOEIC quiz covering these words. Limit to maximum 25 questions. Ensure high quality context.`;
-
-            const payload = {
-                contents: [{ role: "user", parts: [{ text: userPrompt }] }],
-                systemInstruction: { parts: [{ text: systemInstruction }] },
-                generationConfig: {
-                    responseMimeType: "application/json",
-                    responseSchema: {
-                        type: "ARRAY",
-                        items: {
-                            type: "OBJECT",
-                            properties: {
-                                "question": { "type": "STRING", "description": "The TOEIC sentence with a blank ______" },
-                                "options": { "type": "ARRAY", "items": { "type": "STRING" }, "description": "Exactly 4 string options." },
-                                "correctIndex": { "type": "INTEGER", "description": "Index (0-3) of the correct answer in the options array." },
-                                "translation": { "type": "STRING", "description": "Vietnamese translation of the complete sentence." },
-                                "explanation": { "type": "STRING", "description": "Detailed explanation in Vietnamese of why the correct answer fits and why others don't." }
-                            },
-                            "required": ["question", "options", "correctIndex", "translation", "explanation"]
-                        }
-                    }
-                }
-            };
-
-            const response = await fetch(apiUrl, {
+            const response = await fetch('/api/generate-quiz', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
+                body: JSON.stringify({ vocabList: state.vocabList }),
             });
 
+            const data = await response.json();
             if (!response.ok) {
-                const errorData = await response.json();
-                throw new Error(errorData.error?.message || `HTTP Error ${response.status}`);
+                throw new Error(data.error || "Không thể tạo đề lúc này.");
             }
-
-            const result = await response.json();
-            const candidate = result.candidates?.[0];
-
-            if (candidate && candidate.content?.parts?.[0]?.text) {
-                const jsonText = candidate.content.parts[0].text;
-                state.quizData = JSON.parse(jsonText);
-
-                // Shuffle questions slightly
-                state.quizData.sort(() => Math.random() - 0.5);
-            } else {
-                throw new Error("Invalid response format from Gemini API.");
-            }
+            state.quizData = data.questions || [];
+            state.quizData.sort(() => Math.random() - 0.5);
         }
 
         function renderQuiz() {
@@ -374,6 +463,9 @@ const safeSentence = fullSentence.replace(/'/g, "\\'").replace(/"/g, "&quot;");
 
             switchView('results');
             window.scrollTo(0, 0);
+            if (accuracy >= 60 && typeof window.launchConfetti === 'function') {
+                window.launchConfetti(85);
+            }
         }
 
         function resetApp() {
@@ -387,41 +479,57 @@ const safeSentence = fullSentence.replace(/'/g, "\\'").replace(/"/g, "&quot;");
         /**
          * HÀM PHÁT ÂM THANH (TEXT-TO-SPEECH)
          */
-        let quizCachedVoices = [];
-        function loadQuizVoices() {
-            if ('speechSynthesis' in window) {
-                quizCachedVoices = window.speechSynthesis.getVoices() || [];
+        // --- Global Mobile-Safe MP3 Audio Player (works on Android Chrome, iOS Safari/Chrome, Desktop) ---
+        const _sharedTtsAudio = new Audio();
+        _sharedTtsAudio.setAttribute('playsinline', '');
+        _sharedTtsAudio.preload = 'none';
+
+        function _fallbackWebSpeech(text, lang, rate) {
+            if (!('speechSynthesis' in window)) return;
+            try {
+                if (window.speechSynthesis.speaking) window.speechSynthesis.cancel();
+                if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = lang;
+                u.rate = rate;
+                u.pitch = 1.0;
+                const voices = window.speechSynthesis.getVoices() || [];
+                const target = lang.toLowerCase();
+                const voice =
+                    voices.find(v => v.lang && v.lang.toLowerCase() === target) ||
+                    voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+                if (voice) u.voice = voice;
+                window.speechSynthesis.speak(u);
+            } catch (e) {}
+        }
+
+        window.playToeicAudio = function playToeicAudio(text, accent = 'en-US', rate = 1.0) {
+            const cleanText = (text || '').trim();
+            if (!cleanText) return;
+            const normLang = (String(accent).toLowerCase() === 'uk' || String(accent).toLowerCase() === 'en-gb') ? 'en-GB' : 'en-US';
+            const targetRate = rate < 0.8 ? 0.72 : (rate > 1.0 ? 1.0 : rate);
+            const url = `/api/tts?text=${encodeURIComponent(cleanText)}&lang=${encodeURIComponent(normLang)}`;
+
+            try {
+                _sharedTtsAudio.pause();
+                _sharedTtsAudio.currentTime = 0;
+            } catch (e) {}
+
+            _sharedTtsAudio.onerror = () => _fallbackWebSpeech(cleanText, normLang, targetRate);
+            _sharedTtsAudio.onloadedmetadata = () => {
+                try { _sharedTtsAudio.playbackRate = targetRate; } catch (e) {}
+            };
+            _sharedTtsAudio.src = url;
+            try { _sharedTtsAudio.playbackRate = targetRate; } catch (e) {}
+
+            const playPromise = _sharedTtsAudio.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+                playPromise.catch(() => _fallbackWebSpeech(cleanText, normLang, targetRate));
             }
-        }
-        loadQuizVoices();
-        if ('speechSynthesis' in window && typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
-            window.speechSynthesis.onvoiceschanged = loadQuizVoices;
-        }
+        };
 
         function playAudio(text, accent) {
-            if (!('speechSynthesis' in window)) {
-                alert("Rất tiếc, trình duyệt của bạn không hỗ trợ tính năng đọc văn bản.");
-                return;
-            }
-
-            window.speechSynthesis.cancel();
-            if (window.speechSynthesis.paused) window.speechSynthesis.resume();
-
-            const utterance = new SpeechSynthesisUtterance(text);
-            utterance.lang = accent === 'UK' ? 'en-GB' : 'en-US';
-            utterance.rate = 0.9;
-            utterance.pitch = 1.0;
-
-            if (!quizCachedVoices.length) loadQuizVoices();
-            if (quizCachedVoices.length > 0) {
-                const targetLang = utterance.lang.toLowerCase();
-                const targetVoice =
-                    quizCachedVoices.find(v => v.lang && v.lang.toLowerCase() === targetLang && /Google|Natural|Samantha|Daniel|Siri/i.test(v.name)) ||
-                    quizCachedVoices.find(v => v.lang && v.lang.toLowerCase() === targetLang) ||
-                    quizCachedVoices.find(v => v.lang && v.lang.toLowerCase().startsWith('en'));
-                if (targetVoice) utterance.voice = targetVoice;
-            }
-
-            window.speechSynthesis.speak(utterance);
+            const lang = accent === 'UK' ? 'en-GB' : 'en-US';
+            window.playToeicAudio(text, lang, 0.95);
         }
 

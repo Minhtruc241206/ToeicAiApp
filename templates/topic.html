@@ -280,86 +280,17 @@
         ], { duration: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
     }
 
-    const ttsAudio = new Audio();
-    ttsAudio.setAttribute('playsinline', '');
-    const isMobileDevice = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-    let cachedVoices = [];
-    let audioFallbackTimer = null;
-
-    function loadVoices() {
-        if ('speechSynthesis' in window) {
-            cachedVoices = window.speechSynthesis.getVoices() || [];
-        }
-    }
-    loadVoices();
-    if ('speechSynthesis' in window && typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
-        window.speechSynthesis.onvoiceschanged = loadVoices;
-    }
-
-    function speakWithWebSpeech(text, rate = 0.92) {
-        if (!('speechSynthesis' in window)) return false;
-        try {
-            window.speechSynthesis.cancel();
-            if (window.speechSynthesis.paused) window.speechSynthesis.resume();
-            const u = new SpeechSynthesisUtterance(text);
-            u.lang = accent;
-            u.rate = rate;
-            u.pitch = 1.0;
-
-            if (!cachedVoices.length) loadVoices();
-            if (cachedVoices.length) {
-                const targetPrefix = accent.toLowerCase();
-                const voice =
-                    cachedVoices.find(v => v.lang && v.lang.toLowerCase() === targetPrefix && /Google|Natural|Samantha|Daniel|Siri/i.test(v.name)) ||
-                    cachedVoices.find(v => v.lang && v.lang.toLowerCase() === targetPrefix) ||
-                    cachedVoices.find(v => v.lang && v.lang.toLowerCase().startsWith('en'));
-                if (voice) u.voice = voice;
-            }
-            window.speechSynthesis.speak(u);
-            return true;
-        } catch (err) {
-            return false;
-        }
-    }
-
-    function speak(text, rate = 0.92) {
+    function speak(text, rate = 1.0) {
         if (!text) return;
         const cleanText = text.trim();
         if (!cleanText) return;
-
-        clearTimeout(audioFallbackTimer);
-
-        // Trên điện thoại (iOS / Android): phát trực tiếp bằng Web Speech API trong cùng thao tác chạm
-        // để tránh bị chặn Autoplay và tránh lỗi dict.youdao không có file cho cụm từ/câu dài
-        if (isMobileDevice) {
-            if (speakWithWebSpeech(cleanText, rate)) return;
-        }
-
-        // Trên máy tính (hoặc thiết bị không có Web Speech): ưu tiên audio chuẩn từ điển, có fallback đầy đủ
-        const voiceType = accent === 'en-GB' ? 1 : 2;
-        const audioUrl = `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(cleanText)}&type=${voiceType}`;
-        let fellBack = false;
-        const triggerFallback = () => {
-            if (fellBack) return;
-            fellBack = true;
-            clearTimeout(audioFallbackTimer);
-            speakWithWebSpeech(cleanText, rate);
-        };
-
-        try {
-            ttsAudio.pause();
-            ttsAudio.onerror = triggerFallback;
-            ttsAudio.onplaying = () => clearTimeout(audioFallbackTimer);
-            ttsAudio.src = audioUrl;
-            ttsAudio.playbackRate = rate < 0.8 ? 0.72 : 1.0;
-
-            audioFallbackTimer = setTimeout(triggerFallback, 1100);
-            const playPromise = ttsAudio.play();
-            if (playPromise !== undefined) {
-                playPromise.catch(triggerFallback);
-            }
-        } catch (e) {
-            triggerFallback();
+        if (typeof window.playToeicAudio === 'function') {
+            window.playToeicAudio(cleanText, accent, rate);
+        } else {
+            const a = new Audio(`/api/tts?text=${encodeURIComponent(cleanText)}&lang=${encodeURIComponent(accent)}`);
+            a.setAttribute('playsinline', '');
+            a.playbackRate = rate < 0.8 ? 0.72 : 1.0;
+            a.play().catch(() => {});
         }
     }
 

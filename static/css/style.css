@@ -223,3 +223,24 @@ h1, h2, h3, h4, .font-display {
 .policy-page .policy-section {
     scroll-margin-top: 84px;
 }
+
+/* Click Ripple & Carousel Slide Micro-Interactions */
+@keyframes uiRipple {
+    from { transform: scale(0); opacity: 0.35; }
+    to   { transform: scale(1); opacity: 0; }
+}
+.ui-click-ripple {
+    position: absolute;
+    border-radius: 999px;
+    background: currentColor;
+    pointer-events: none;
+    animation: uiRipple 0.52s ease-out forwards;
+}
+
+@keyframes cardSlideIn {
+    from { opacity: 0; transform: translateX(10px); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+.card-slide-in {
+    animation: cardSlideIn 0.22s ease-out both;
+}

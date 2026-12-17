@@ -15,13 +15,13 @@
             <div>
                 <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-400/20 border border-amber-300/35 text-xs font-extrabold text-amber-200 mb-3">
                     <span class="w-2 h-2 rounded-full bg-amber-300"></span>
-                    <span>Phòng luyện đề TOEIC Part 5 • Trợ lý Gemini</span>
+                    <span>Kiểm tra từ vựng đã học • Không cần nhập API Key</span>
                 </div>
                 <h1 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">
-                    Tạo bài luyện từ vựng <span class="text-amber-300">đúng trình độ của bạn</span>
+                    Tạo đề TOEIC Part 5 <span class="text-amber-300">tức thì bằng AI</span>
                 </h1>
                 <p class="text-sm sm:text-base text-teal-100 mt-2 max-w-2xl leading-relaxed">
-                    Chọn nhanh bộ từ mẫu bên dưới hoặc dán những từ bạn hay quên — AI sẽ tạo câu hỏi Part 5 gần gũi, chấm điểm ngay và đọc lại bằng giọng US/UK.
+                    Chọn nhanh 1 hoặc nhiều chủ đề từ kho 50+ chủ đề TOEIC, hoặc tự dán các từ bạn hay quên — trợ lý Gemini sẽ biên soạn đề thi, chấm điểm và đọc giọng US/UK.
                 </p>
             </div>
             <div class="flex flex-wrap items-center gap-2.5 shrink-0">
@@ -35,41 +35,88 @@
         </div>
     </div>
 
-    <!-- VIEW 1: Setup Section -->
+    <!-- VIEW 1: Setup Section (No API Key required!) -->
     <div id="view-setup" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start fade-up">
         <!-- Main Form Panel -->
-        <div class="lg:col-span-8 studio-card overflow-hidden">
-            <div class="h-2 w-full bg-gradient-to-r from-teal-600 via-amber-400 to-orange-500"></div>
+        <div class="lg:col-span-8 studio-card overflow-visible">
+            <div class="h-2 w-full bg-gradient-to-r from-teal-600 via-amber-400 to-orange-500 rounded-t-[24px]"></div>
 
-            <!-- Step 1: API Key -->
+            <!-- Step 1: Multi-select Topic Dropdown -->
             <section class="p-6 sm:p-8 border-b border-amber-100">
-                <div class="flex items-start gap-3.5 mb-4">
-                    <span class="step-pill">01</span>
-                    <div>
-                        <h2 class="font-display text-lg font-extrabold text-stone-900">Kết nối Gemini API Key</h2>
-                        <p class="text-sm text-stone-500 mt-0.5">Khóa API chỉ dùng ngay trên trình duyệt của bạn, hoàn toàn riêng tư.</p>
+                <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+                    <div class="flex items-start gap-3.5">
+                        <span class="step-pill">01</span>
+                        <div>
+                            <h2 class="font-display text-lg font-extrabold text-stone-900">Chọn chủ đề từ kho 50+ chủ đề TOEIC</h2>
+                            <p class="text-sm text-stone-500 mt-0.5">Chọn 1 hoặc nhiều chủ đề để nạp toàn bộ từ vựng ngay lập tức (không cần gõ tay).</p>
+                        </div>
+                    </div>
+                    <span id="selected-topics-badge" class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold border border-amber-200">
+                        0 chủ đề
+                    </span>
+                </div>
+
+                <!-- Multi-select Dropdown Component -->
+                <div class="relative" id="topic-multiselect">
+                    <button type="button" id="topic-dropdown-trigger"
+                            class="cursor-pointer w-full flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl border-2 border-[#E7E0D5] hover:border-teal-500 bg-[#FFFDF9] text-left transition">
+                        <span id="topic-dropdown-label" class="text-sm font-semibold text-stone-600 truncate">
+                            Bấm để chọn chủ đề từ vựng TOEIC (hỗ trợ chọn nhiều)...
+                        </span>
+                        <svg id="topic-dropdown-chevron" class="w-5 h-5 text-teal-700 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
+
+                    <!-- Dropdown Menu -->
+                    <div id="topic-dropdown-panel"
+                         class="hidden absolute left-0 right-0 top-full mt-2 z-40 bg-white rounded-2xl border-2 border-amber-200 shadow-2xl shadow-stone-900/15 overflow-hidden">
+                        <div class="p-3 border-b border-amber-100 bg-[#FFFBF5] flex items-center gap-2">
+                            <div class="relative flex-1">
+                                <svg class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                                <input type="search" id="topic-dropdown-search" placeholder="Tìm nhanh chủ đề (Anh / Việt)..."
+                                       class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-[#E7E0D5] bg-white focus:outline-none focus:border-teal-600">
+                            </div>
+                            <button type="button" id="topic-clear-all" class="cursor-pointer px-3 py-2 text-xs font-bold text-orange-700 bg-orange-50 hover:bg-orange-100 rounded-xl border border-orange-200 shrink-0 transition">
+                                Bỏ chọn
+                            </button>
+                        </div>
+
+                        <div id="topic-dropdown-list" class="max-h-64 overflow-y-auto p-2 space-y-1">
+                            {% for tp in topics_list %}
+                            <label class="topic-opt-row cursor-pointer flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-teal-50/70 transition"
+                                   data-search="{{ tp.topic_en }} {{ tp.topic_vi }}">
+                                <input type="checkbox"
+                                       class="topic-checkbox w-4 h-4 rounded accent-teal-700 cursor-pointer shrink-0"
+                                       value="{{ tp.id }}"
+                                       data-title="{{ '%02d' % tp.id }}. {{ tp.topic_en }}"
+                                       data-words="{{ tp.words | map(attribute='word') | join(', ') }}">
+                                <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-900 font-display font-extrabold text-[11px] flex items-center justify-center shrink-0">
+                                    {{ '%02d' % tp.id }}
+                                </span>
+                                <span class="flex-1 min-w-0">
+                                    <span class="block text-sm font-bold text-stone-900 truncate">{{ tp.topic_en }}</span>
+                                    <span class="block text-xs text-stone-500 truncate">{{ tp.topic_vi }}</span>
+                                </span>
+                                <span class="text-[11px] font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full border border-teal-100 shrink-0">
+                                    {{ tp.words | length }} từ
+                                </span>
+                            </label>
+                            {% endfor %}
+                        </div>
                     </div>
                 </div>
 
-                <div class="relative">
-                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-teal-700 pointer-events-none" aria-hidden="true">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path></svg>
-                    </span>
-                    <input type="password" id="api-key-input" class="studio-input pl-11 pr-20" placeholder="Dán khóa Gemini API (AIzaSy...)">
-                    <button type="button" id="toggle-api-key" class="cursor-pointer absolute right-2.5 top-1/2 -translate-y-1/2 px-3 py-1.5 text-xs font-bold text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-lg transition">
-                        Hiện
-                    </button>
-                </div>
+                <!-- Selected Topic Chips -->
+                <div id="selected-topic-chips" class="flex flex-wrap gap-2 mt-3"></div>
             </section>
 
-            <!-- Step 2: Vocabulary Input -->
+            <!-- Step 2: Vocabulary Input (editable + manual input) -->
             <section class="p-6 sm:p-8">
                 <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
                     <div class="flex items-start gap-3.5">
                         <span class="step-pill step-pill--coral">02</span>
                         <div>
-                            <h2 class="font-display text-lg font-extrabold text-stone-900">Danh sách từ vựng muốn ôn</h2>
-                            <p class="text-sm text-stone-500 mt-0.5">Nhập các từ ngăn cách bằng dấu phẩy hoặc xuống dòng (từ 4 từ trở lên).</p>
+                            <h2 class="font-display text-lg font-extrabold text-stone-900">Danh sách từ vựng sẽ kiểm tra</h2>
+                            <p class="text-sm text-stone-500 mt-0.5">Tự động điền từ các chủ đề đã chọn, hoặc bạn tự gõ / dán thêm từ bất kỳ.</p>
                         </div>
                     </div>
                     <span id="vocab-word-count" class="px-3.5 py-1 rounded-full bg-teal-700 text-white text-xs font-extrabold shadow-sm">
@@ -77,26 +124,7 @@
                     </span>
                 </div>
 
-                <!-- Warm Pastel TOEIC Preset Packs -->
-                <div class="mb-4">
-                    <p class="text-xs font-extrabold uppercase tracking-wider text-teal-800 mb-2.5">Chọn nhanh bộ từ TOEIC mẫu (1-click):</p>
-                    <div class="flex flex-wrap gap-2">
-                        <button type="button" class="preset-pack-btn preset--teal" data-words="abide by, agreement, assurance, cancellation, determine, engage, establish, obligate, party, provision, resolve, specific">
-                            Hợp đồng (Contracts)
-                        </button>
-                        <button type="button" class="preset-pack-btn preset--coral" data-words="attract, compare, competition, consume, convince, currently, fad, inspiration, market, persuasion, productive, satisfaction">
-                            Marketing &amp; Bán hàng
-                        </button>
-                        <button type="button" class="preset-pack-btn preset--emerald" data-words="accounting, accumulate, asset, audit, budget, build up, client, debt, outstanding, profitable, reconcile, turnover">
-                            Tài chính (Finance)
-                        </button>
-                        <button type="button" class="preset-pack-btn preset--amber" data-words="abundant, accomplishment, bring together, candidate, come up with, commensurate, match, profile, qualifications, recruit, submit, time-consuming">
-                            Nhân sự (HR)
-                        </button>
-                    </div>
-                </div>
-
-                <textarea id="vocab-input" rows="5" class="studio-input min-h-[155px] resize-y leading-relaxed" placeholder="Ví dụ: negotiation, characteristic, variety, implementation, temporary, satisfaction, deadline, proposal..."></textarea>
+                <textarea id="vocab-input" rows="5" class="studio-input min-h-[155px] resize-y leading-relaxed" placeholder="Chọn chủ đề ở Bước 1 hoặc tự nhập từ: negotiation, characteristic, variety, implementation, temporary, satisfaction..."></textarea>
 
                 <div class="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <p class="text-xs font-medium text-stone-600 flex items-center gap-1.5">
@@ -120,7 +148,7 @@
                 <ul class="space-y-4 text-sm text-stone-700">
                     <li class="flex items-start gap-3">
                         <span class="w-8 h-8 rounded-xl bg-teal-600 text-white flex items-center justify-center shrink-0 mt-0.5 font-extrabold text-xs">01</span>
-                        <span><strong class="text-stone-900">Câu hỏi sát đề thi:</strong> Ngữ cảnh văn phòng, hợp đồng, họp hành và chăm sóc khách hàng.</span>
+                        <span><strong class="text-stone-900">Chọn nhiều chủ đề 1 lần:</strong> Ghép 2–3 chủ đề vừa học để kiểm tra tổng hợp.</span>
                     </li>
                     <li class="flex items-start gap-3">
                         <span class="w-8 h-8 rounded-xl bg-orange-500 text-white flex items-center justify-center shrink-0 mt-0.5 font-extrabold text-xs">02</span>
@@ -128,7 +156,7 @@
                     </li>
                     <li class="flex items-start gap-3">
                         <span class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 mt-0.5 font-extrabold text-xs">03</span>
-                        <span><strong class="text-stone-900">Nghe giọng US &amp; UK:</strong> Nghe lại cả câu hoàn chỉnh giúp nhớ mặt chữ lẫn phát âm.</span>
+                        <span><strong class="text-stone-900">Nghe giọng US &amp; UK:</strong> Nghe lại cả câu hoàn chỉnh mượt trên cả điện thoại &amp; PC.</span>
                     </li>
                 </ul>
             </div>
@@ -141,7 +169,7 @@
                 <div class="relative p-6 text-white">
                     <p class="text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-1">Mẹo học nhớ lâu</p>
                     <p class="text-sm text-stone-100 leading-relaxed">
-                        Ôn 12 từ ở mục <strong class="text-white">600 Từ vựng</strong> trước, sau đó dán các từ khó vào đây để kiểm tra lại nhé.
+                        Học xong 1 chủ đề ở kho <strong class="text-white">600 Từ vựng</strong>, hãy vào đây chọn ngay chủ đề đó để làm bài test Part 5 nhé!
                     </p>
                 </div>
             </div>
